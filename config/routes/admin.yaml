@@ -1,0 +1,19 @@
+opencolibri_sylius_admin_passkey_login_webauthn:
+    resource: .
+    type: webauthn
+
+opencolibri_sylius_admin_passkey_login_admin_passkey_delete:
+    path: /%sylius_admin.path_name%/passkeys/{id}/delete
+    methods: [POST]
+    defaults:
+        _controller: opencolibri_sylius_admin_passkey_login.controller.delete_passkey
+    requirements:
+        id: '\d+'
+
+opencolibri_sylius_admin_passkey_login_admin_passkey_rename:
+    path: /%sylius_admin.path_name%/passkeys/{id}/rename
+    methods: [GET, POST]
+    defaults:
+        _controller: opencolibri_sylius_admin_passkey_login.controller.rename_passkey
+    requirements:
+        id: '\d+'

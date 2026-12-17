@@ -1,0 +1,119 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Symfony\Component\DependencyInjection\Loader\Configurator;
+
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Checker\AdminPasskeyChecker;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Controller\DeletePasskeyAction;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Controller\RenamePasskeyAction;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Form\Type\PasskeyRenameType;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Grid\AdminUserGridMutator;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyUserEntityRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyAuthenticationSuccessHandler;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyCreationSuccessHandler;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyUserLoaderListener;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\UserHandleGenerator;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Twig\AdminPasskeyExtension;
+
+return static function (ContainerConfigurator $container): void {
+    $services = $container->services();
+
+    $services->set('opencolibri_sylius_admin_passkey_login.security.user_handle_generator', UserHandleGenerator::class)
+        ->args([
+            param('kernel.secret'),
+        ])
+    ;
+    $services->alias(UserHandleGenerator::class, 'opencolibri_sylius_admin_passkey_login.security.user_handle_generator');
+
+    $services->set(AdminPasskeyRepository::class)
+        ->args([
+            service('doctrine'),
+            service('security.helper'),
+            service('opencolibri_sylius_admin_passkey_login.security.user_handle_generator'),
+            service('clock'),
+        ])
+        ->tag('doctrine.repository_service')
+    ;
+    $services->alias('opencolibri_sylius_admin_passkey_login.repository.admin_passkey', AdminPasskeyRepository::class);
+
+    $services->set('opencolibri_sylius_admin_passkey_login.repository.admin_passkey_user_entity', AdminPasskeyUserEntityRepository::class)
+        ->args([
+            service('sylius.repository.admin_user'),
+            service('opencolibri_sylius_admin_passkey_login.repository.admin_passkey'),
+            service('opencolibri_sylius_admin_passkey_login.security.user_handle_generator'),
+            service('sylius.canonicalizer'),
+        ])
+    ;
+    $services->alias(AdminPasskeyUserEntityRepository::class, 'opencolibri_sylius_admin_passkey_login.repository.admin_passkey_user_entity');
+
+    $services->set('opencolibri_sylius_admin_passkey_login.security.passkey_creation_success_handler', PasskeyCreationSuccessHandler::class)
+        ->args([
+            service('opencolibri_sylius_admin_passkey_login.repository.admin_passkey'),
+            service('doctrine.orm.entity_manager'),
+            service('security.helper'),
+        ])
+    ;
+
+    $services->set('opencolibri_sylius_admin_passkey_login.security.passkey_authentication_success_handler', PasskeyAuthenticationSuccessHandler::class)
+        ->args([
+            service('security.helper'),
+            service('router'),
+        ])
+    ;
+
+    $services->set('opencolibri_sylius_admin_passkey_login.security.passkey_user_loader_listener', PasskeyUserLoaderListener::class)
+        ->args([
+            service('opencolibri_sylius_admin_passkey_login.repository.admin_passkey'),
+        ])
+        ->tag('kernel.event_subscriber')
+    ;
+
+    $services->set('opencolibri_sylius_admin_passkey_login.controller.delete_passkey', DeletePasskeyAction::class)
+        ->args([
+            service('opencolibri_sylius_admin_passkey_login.repository.admin_passkey'),
+            service('doctrine.orm.entity_manager'),
+            service('security.helper'),
+            service('security.csrf.token_manager'),
+        ])
+        ->tag('controller.service_arguments')
+    ;
+
+    $services->set('opencolibri_sylius_admin_passkey_login.controller.rename_passkey', RenamePasskeyAction::class)
+        ->args([
+            service('opencolibri_sylius_admin_passkey_login.repository.admin_passkey'),
+            service('doctrine.orm.entity_manager'),
+            service('security.helper'),
+            service('form.factory'),
+            service('router'),
+            service('twig'),
+        ])
+        ->tag('controller.service_arguments')
+    ;
+
+    $services->set('opencolibri_sylius_admin_passkey_login.form.type.passkey_rename', PasskeyRenameType::class)
+        ->tag('form.type')
+    ;
+
+    $services->set('opencolibri_sylius_admin_passkey_login.checker.admin_passkey', AdminPasskeyChecker::class)
+        ->args([
+            service('opencolibri_sylius_admin_passkey_login.repository.admin_passkey'),
+        ])
+        ->tag('kernel.reset', ['method' => 'reset'])
+    ;
+    $services->alias(AdminPasskeyChecker::class, 'opencolibri_sylius_admin_passkey_login.checker.admin_passkey');
+
+    $services->set('opencolibri_sylius_admin_passkey_login.grid.admin_user_grid_mutator', AdminUserGridMutator::class)
+        ->tag('sylius.grid_mutator', ['grid' => AdminUserGridMutator::GRID])
+    ;
+
+    $services->set('opencolibri_sylius_admin_passkey_login.twig.admin_passkey_extension', AdminPasskeyExtension::class)
+        ->args([
+            service('opencolibri_sylius_admin_passkey_login.repository.admin_passkey'),
+            service('opencolibri_sylius_admin_passkey_login.checker.admin_passkey'),
+            service('router'),
+        ])
+        ->tag('twig.extension')
+    ;
+};

@@ -1,0 +1,2 @@
+opencolibri_sylius_admin_passkey_login_plugin_admin:
+    resource: "@OpenColibriSyliusAdminPasskeyLoginPlugin/config/routes/admin.yaml"
