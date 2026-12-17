@@ -1,0 +1,4 @@
+opencolibri_sylius_admin_passkey_login:
+    passkey_added: Der Passkey wurde hinzugefügt.
+    passkey_deleted: Der Passkey wurde gelöscht.
+    passkey_renamed: Der Passkey wurde umbenannt.

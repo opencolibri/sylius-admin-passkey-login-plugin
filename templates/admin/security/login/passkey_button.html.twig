@@ -1,0 +1,21 @@
+{% set urls = opencolibri_admin_passkey_login_urls() %}
+
+{% if urls is not null %}
+    <div
+        class="mt-3"
+        data-opencolibri-passkey-login
+        data-options-url="{{ urls.options }}"
+        data-result-url="{{ urls.result }}"
+        data-message-cancelled="{{ 'opencolibri_sylius_admin_passkey_login.ui.error_cancelled'|trans }}"
+        data-message-failed="{{ 'opencolibri_sylius_admin_passkey_login.ui.login_failed'|trans }}"
+    >
+        <div class="hr-text">{{ 'opencolibri_sylius_admin_passkey_login.ui.or'|trans }}</div>
+
+        <button type="button" class="btn btn-outline-primary w-100" data-opencolibri-passkey-login-button>
+            {{ ux_icon('tabler:user-key', {class: 'icon'}) }}
+            {{ 'opencolibri_sylius_admin_passkey_login.ui.login_with_passkey'|trans }}
+        </button>
+
+        <div class="alert alert-danger mt-3 mb-0 d-none" role="alert" data-opencolibri-passkey-login-error></div>
+    </div>
+{% endif %}
