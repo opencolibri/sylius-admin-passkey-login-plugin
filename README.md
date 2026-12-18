@@ -221,6 +221,14 @@ vendor/bin/phpstan analyse
 vendor/bin/ecs check
 ```
 
+The test suites:
+
+- `unit`: no database or kernel.
+- `integration`: boots the test application and checks the services, routes, firewall and Twig hooks.
+- `functional`: needs the database of the test application. It drives the admin pages and the passkey endpoints,
+  and registers and signs in with a passkey through the WebAuthn endpoints, using a software authenticator
+  (`tests/Functional/WebAuthn/VirtualAuthenticator.php`) instead of a browser.
+
 ### Naming conventions
 
 The plugin uses two prefixes. Which one applies depends on what the identifier names.
