@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace OpenColibri\SyliusAdminPasskeyLoginPlugin\Twig;
 
-use OpenColibri\SyliusAdminPasskeyLoginPlugin\Checker\AdminPasskeyChecker;
-use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskey;
-use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Checker\AdminPasskeyCheckerInterface;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskeyInterface;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use Sylius\Component\Core\Model\AdminUserInterface;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -15,9 +15,10 @@ use Twig\TwigFunction;
 
 final class AdminPasskeyExtension extends AbstractExtension
 {
+    /** @param AdminPasskeyRepositoryInterface<AdminPasskeyInterface> $adminPasskeyRepository */
     public function __construct(
-        private readonly AdminPasskeyRepository $adminPasskeyRepository,
-        private readonly AdminPasskeyChecker $adminPasskeyChecker,
+        private readonly AdminPasskeyRepositoryInterface $adminPasskeyRepository,
+        private readonly AdminPasskeyCheckerInterface $adminPasskeyChecker,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly string $firewallName = 'admin',
     ) {
@@ -32,7 +33,7 @@ final class AdminPasskeyExtension extends AbstractExtension
         ];
     }
 
-    /** @return list<AdminPasskey> */
+    /** @return list<AdminPasskeyInterface> */
     public function getPasskeys(AdminUserInterface $adminUser): array
     {
         return $this->adminPasskeyRepository->findByAdminUser($adminUser);

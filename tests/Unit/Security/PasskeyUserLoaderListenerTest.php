@@ -6,7 +6,7 @@ namespace Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Unit\Security;
 
 use PHPUnit\Framework\TestCase;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskey;
-use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyUserLoaderListener;
 use Sylius\Component\Core\Model\AdminUser;
 use Sylius\Component\Core\Model\AdminUserInterface;
@@ -82,7 +82,7 @@ final class PasskeyUserLoaderListenerTest extends TestCase
 
     private function createListener(?AdminPasskey $passkey): PasskeyUserLoaderListener
     {
-        $repository = $this->createStub(AdminPasskeyRepository::class);
+        $repository = $this->createStub(AdminPasskeyRepositoryInterface::class);
         $repository->method('findOneByPublicKeyCredentialId')->willReturnCallback(
             static fn (string $credentialId): ?AdminPasskey => self::CREDENTIAL_ID === $credentialId ? $passkey : null,
         );

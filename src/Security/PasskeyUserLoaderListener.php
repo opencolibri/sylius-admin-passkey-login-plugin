@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace OpenColibri\SyliusAdminPasskeyLoginPlugin\Security;
 
-use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskeyInterface;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use Sylius\Component\Core\Model\AdminUserInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
@@ -21,8 +22,9 @@ final class PasskeyUserLoaderListener implements EventSubscriberInterface
     // Before Symfony's UserProviderListener (2048) and every listener that loads the user.
     public const PRIORITY = 4096;
 
+    /** @param AdminPasskeyRepositoryInterface<AdminPasskeyInterface> $adminPasskeyRepository */
     public function __construct(
-        private readonly AdminPasskeyRepository $adminPasskeyRepository,
+        private readonly AdminPasskeyRepositoryInterface $adminPasskeyRepository,
     ) {
     }
 

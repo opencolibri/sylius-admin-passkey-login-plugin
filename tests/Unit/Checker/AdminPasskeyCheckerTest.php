@@ -6,14 +6,14 @@ namespace Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Unit\Checker;
 
 use PHPUnit\Framework\TestCase;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Checker\AdminPasskeyChecker;
-use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use Sylius\Component\Core\Model\AdminUserInterface;
 
 final class AdminPasskeyCheckerTest extends TestCase
 {
     public function testItQueriesTheDatabaseOnlyOnceForManyAdmins(): void
     {
-        $repository = $this->createMock(AdminPasskeyRepository::class);
+        $repository = $this->createMock(AdminPasskeyRepositoryInterface::class);
         $repository->expects(self::once())->method('findAdminUserIdsWithPasskey')->willReturn([2, 5]);
 
         $checker = new AdminPasskeyChecker($repository);
@@ -26,7 +26,7 @@ final class AdminPasskeyCheckerTest extends TestCase
 
     public function testItQueriesAgainAfterReset(): void
     {
-        $repository = $this->createMock(AdminPasskeyRepository::class);
+        $repository = $this->createMock(AdminPasskeyRepositoryInterface::class);
         $repository->expects(self::exactly(2))->method('findAdminUserIdsWithPasskey')->willReturn([], [1]);
 
         $checker = new AdminPasskeyChecker($repository);
@@ -38,7 +38,7 @@ final class AdminPasskeyCheckerTest extends TestCase
 
     public function testAnUnsavedAdminHasNoPasskey(): void
     {
-        $repository = $this->createStub(AdminPasskeyRepository::class);
+        $repository = $this->createStub(AdminPasskeyRepositoryInterface::class);
         $repository->method('findAdminUserIdsWithPasskey')->willReturn([1]);
 
         self::assertFalse((new AdminPasskeyChecker($repository))->hasPasskey($this->adminWithId(null)));

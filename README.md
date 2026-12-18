@@ -159,6 +159,40 @@ The plugin sets the global options `webauthn.credential_repository` and `webauth
 If your shop already uses the WebAuthn bundle for other users (e.g. customers), you need repositories
 that handle both.
 
+### Decorating services
+
+The services of the plugin are `final`, but every dependency is typed on an interface, so they can be
+decorated:
+
+| Interface | Service id |
+|---|---|
+| `Repository\AdminPasskeyRepositoryInterface` | `opencolibri_sylius_admin_passkey_login.repository.admin_passkey` |
+| `Checker\AdminPasskeyCheckerInterface` | `opencolibri_sylius_admin_passkey_login.checker.admin_passkey` |
+| `Security\UserHandleGeneratorInterface` | `opencolibri_sylius_admin_passkey_login.security.user_handle_generator` |
+
+The interfaces are registered as autowiring aliases. Passkeys are exposed as `Entity\AdminPasskeyInterface`.
+
+```php
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Checker\AdminPasskeyCheckerInterface;
+use Sylius\Component\Core\Model\AdminUserInterface;
+use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
+use Symfony\Component\DependencyInjection\Attribute\AutowireDecorated;
+
+#[AsDecorator('opencolibri_sylius_admin_passkey_login.checker.admin_passkey')]
+final class CustomAdminPasskeyChecker implements AdminPasskeyCheckerInterface
+{
+    public function __construct(
+        #[AutowireDecorated] private readonly AdminPasskeyCheckerInterface $inner,
+    ) {
+    }
+
+    public function hasPasskey(AdminUserInterface $adminUser): bool
+    {
+        return $this->inner->hasPasskey($adminUser);
+    }
+}
+```
+
 ## Security notes
 
 - A passkey is always attached to the **logged-in** admin; the registration endpoints never take a user

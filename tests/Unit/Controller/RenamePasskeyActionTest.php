@@ -9,7 +9,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Controller\RenamePasskeyAction;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskey;
-use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use Sylius\Component\Core\Model\AdminUser;
 use Sylius\Component\Core\Model\AdminUserInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -131,7 +131,7 @@ final class RenamePasskeyActionTest extends TestCase
 
     private function createAction(?AdminPasskey $passkey, AdminUserInterface $loggedInUser): RenamePasskeyAction
     {
-        $repository = $this->createStub(AdminPasskeyRepository::class);
+        $repository = $this->createStub(AdminPasskeyRepositoryInterface::class);
         $repository->method('find')->willReturnCallback(static fn (mixed $id): ?AdminPasskey => 7 === $id ? $passkey : null);
 
         $security = $this->createStub(Security::class);

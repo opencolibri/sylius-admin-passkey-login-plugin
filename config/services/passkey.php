@@ -5,16 +5,19 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Checker\AdminPasskeyChecker;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Checker\AdminPasskeyCheckerInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Controller\DeletePasskeyAction;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Controller\RenamePasskeyAction;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Form\Type\PasskeyRenameType;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Grid\AdminUserGridMutator;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyUserEntityRepository;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyAuthenticationSuccessHandler;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyCreationSuccessHandler;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyUserLoaderListener;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\UserHandleGenerator;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\UserHandleGeneratorInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Twig\AdminPasskeyExtension;
 
 return static function (ContainerConfigurator $container): void {
@@ -26,6 +29,7 @@ return static function (ContainerConfigurator $container): void {
         ])
     ;
     $services->alias(UserHandleGenerator::class, 'opencolibri_sylius_admin_passkey_login.security.user_handle_generator');
+    $services->alias(UserHandleGeneratorInterface::class, 'opencolibri_sylius_admin_passkey_login.security.user_handle_generator');
 
     $services->set(AdminPasskeyRepository::class)
         ->args([
@@ -37,6 +41,7 @@ return static function (ContainerConfigurator $container): void {
         ->tag('doctrine.repository_service')
     ;
     $services->alias('opencolibri_sylius_admin_passkey_login.repository.admin_passkey', AdminPasskeyRepository::class);
+    $services->alias(AdminPasskeyRepositoryInterface::class, 'opencolibri_sylius_admin_passkey_login.repository.admin_passkey');
 
     $services->set('opencolibri_sylius_admin_passkey_login.repository.admin_passkey_user_entity', AdminPasskeyUserEntityRepository::class)
         ->args([
@@ -103,6 +108,7 @@ return static function (ContainerConfigurator $container): void {
         ->tag('kernel.reset', ['method' => 'reset'])
     ;
     $services->alias(AdminPasskeyChecker::class, 'opencolibri_sylius_admin_passkey_login.checker.admin_passkey');
+    $services->alias(AdminPasskeyCheckerInterface::class, 'opencolibri_sylius_admin_passkey_login.checker.admin_passkey');
 
     $services->set('opencolibri_sylius_admin_passkey_login.grid.admin_user_grid_mutator', AdminUserGridMutator::class)
         ->tag('sylius.grid_mutator', ['grid' => AdminUserGridMutator::GRID])
