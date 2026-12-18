@@ -75,6 +75,7 @@ return static function (ContainerConfigurator $container): void {
         ->args([
             service('security.helper'),
             service('router'),
+            param('opencolibri_sylius_admin_passkey_login.routes.default_target'),
         ])
     ;
     $services->alias(PasskeyAuthenticationSuccessHandler::class, 'opencolibri_sylius_admin_passkey_login.security.passkey_authentication_success_handler');
@@ -106,6 +107,7 @@ return static function (ContainerConfigurator $container): void {
             service('form.factory'),
             service('router'),
             service('twig'),
+            param('opencolibri_sylius_admin_passkey_login.routes.admin_user_update'),
         ])
         ->tag('controller.service_arguments')
     ;
@@ -135,6 +137,9 @@ return static function (ContainerConfigurator $container): void {
             service('opencolibri_sylius_admin_passkey_login.repository.admin_passkey'),
             service('opencolibri_sylius_admin_passkey_login.checker.admin_passkey'),
             service('router'),
+            param('opencolibri_sylius_admin_passkey_login.firewall'),
+            param('opencolibri_sylius_admin_passkey_login.profile'),
+            param('opencolibri_sylius_admin_passkey_login.routes.admin_user_update'),
         ])
         ->tag('twig.extension')
     ;

@@ -1,3 +1,5 @@
+# Defaults of the plugin, prepended to the WebAuthn bundle configuration by the extension.
+# The profile name "opencolibri_admin_passkey" is replaced by the plugin option "profile".
 webauthn:
     credential_repository: opencolibri_sylius_admin_passkey_login.repository.admin_passkey_credential_record
     user_repository: opencolibri_sylius_admin_passkey_login.repository.admin_passkey_user_entity

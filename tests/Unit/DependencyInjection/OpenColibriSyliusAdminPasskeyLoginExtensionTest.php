@@ -40,6 +40,44 @@ final class OpenColibriSyliusAdminPasskeyLoginExtensionTest extends TestCase
         self::assertSame('opencolibri_sylius_admin_passkey_login', $tree->getName());
     }
 
+    public function testTheOptionsHaveDefaults(): void
+    {
+        $config = (new Processor())->processConfiguration(new Configuration(), []);
+
+        self::assertSame('admin', $config['firewall']);
+        self::assertSame('opencolibri_admin_passkey', $config['profile']);
+        self::assertSame(['default_target' => 'sylius_admin_dashboard', 'admin_user_update' => 'sylius_admin_admin_user_update'], $config['routes']);
+    }
+
+    public function testTheOptionsAreExposedAsParameters(): void
+    {
+        $container = $this->loadExtension([
+            'firewall' => 'backoffice',
+            'profile' => 'custom_profile',
+            'routes' => ['default_target' => 'app_dashboard', 'admin_user_update' => 'app_admin_user'],
+        ]);
+
+        self::assertSame('backoffice', $container->getParameter('opencolibri_sylius_admin_passkey_login.firewall'));
+        self::assertSame('custom_profile', $container->getParameter('opencolibri_sylius_admin_passkey_login.profile'));
+        self::assertSame('app_dashboard', $container->getParameter('opencolibri_sylius_admin_passkey_login.routes.default_target'));
+        self::assertSame('app_admin_user', $container->getParameter('opencolibri_sylius_admin_passkey_login.routes.admin_user_update'));
+    }
+
+    public function testTheWebauthnDefaultsUseTheConfiguredProfile(): void
+    {
+        $container = new ContainerBuilder();
+        $container->prependExtensionConfig('opencolibri_sylius_admin_passkey_login', ['profile' => 'custom_profile']);
+
+        (new OpenColibriSyliusAdminPasskeyLoginExtension())->prepend($container);
+
+        $webauthn = $container->getExtensionConfig('webauthn')[0];
+        self::assertSame(['custom_profile'], array_keys($webauthn['creation_profiles']));
+        self::assertSame(['custom_profile'], array_keys($webauthn['request_profiles']));
+        self::assertSame(['custom_profile'], array_keys($webauthn['controllers']['creation']));
+        self::assertSame('custom_profile', $webauthn['controllers']['creation']['custom_profile']['profile']);
+        self::assertSame('required', $webauthn['creation_profiles']['custom_profile']['authenticator_selection_criteria']['resident_key']);
+    }
+
     public function testTheAdminPasskeyResourceHasDefaultClasses(): void
     {
         $config = (new Processor())->processConfiguration(new Configuration(), []);

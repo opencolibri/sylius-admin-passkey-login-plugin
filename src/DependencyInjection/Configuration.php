@@ -14,13 +14,50 @@ use Symfony\Component\Config\Definition\ConfigurationInterface;
 
 final class Configuration implements ConfigurationInterface
 {
+    public const DEFAULT_PROFILE = 'opencolibri_admin_passkey';
+
     public function getConfigTreeBuilder(): TreeBuilder
     {
         $treeBuilder = new TreeBuilder(OpenColibriSyliusAdminPasskeyLoginExtension::ALIAS);
 
-        $this->addResourcesSection($treeBuilder->getRootNode());
+        $rootNode = $treeBuilder->getRootNode();
+        $this->addPasskeySection($rootNode);
+        $this->addResourcesSection($rootNode);
 
         return $treeBuilder;
+    }
+
+    private function addPasskeySection(ArrayNodeDefinition $node): void
+    {
+        $node
+            ->children()
+                ->scalarNode('firewall')
+                    ->info('Name of the firewall where the passkey login is enabled.')
+                    ->defaultValue('admin')
+                    ->cannotBeEmpty()
+                ->end()
+                ->scalarNode('profile')
+                    ->info('Name of the WebAuthn creation and request profiles, and of the creation controller, that the plugin configures.')
+                    ->defaultValue(self::DEFAULT_PROFILE)
+                    ->cannotBeEmpty()
+                ->end()
+                ->arrayNode('routes')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('default_target')
+                            ->info('Route to redirect to after a passkey login, when no target path is stored in the session.')
+                            ->defaultValue('sylius_admin_dashboard')
+                            ->cannotBeEmpty()
+                        ->end()
+                        ->scalarNode('admin_user_update')
+                            ->info('Route of the page with the passkeys of an admin user (receives the "id" parameter): redirect after renaming, back button and breadcrumb of the rename page.')
+                            ->defaultValue('sylius_admin_admin_user_update')
+                            ->cannotBeEmpty()
+                        ->end()
+                    ->end()
+                ->end()
+            ->end()
+        ;
     }
 
     private function addResourcesSection(ArrayNodeDefinition $node): void
