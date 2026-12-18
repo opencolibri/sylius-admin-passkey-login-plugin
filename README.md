@@ -231,6 +231,7 @@ which bundle owns them:
 
 | What | Pattern | Example |
 |---|---|---|
+| Extension alias (configuration root) | `<prefix>` | `opencolibri_sylius_admin_passkey_login:` |
 | Service IDs | `<prefix>.<type>.<name>` | `opencolibri_sylius_admin_passkey_login.security.passkey_authentication_success_handler` |
 | Route names | `<prefix>_<section>_<resource>_<action>` | `opencolibri_sylius_admin_passkey_login_admin_passkey_delete` |
 | Route imports | `<prefix>_<section>` | `opencolibri_sylius_admin_passkey_login_admin` |
@@ -260,9 +261,9 @@ Some names do not follow either rule:
 - Hookables that the plugin adds to hooks of Sylius are named after what they render, without prefix
   (`passkey_login`, `passkey_setup`), like the hookables of Sylius itself.
 - Names derived by Symfony from the class names use the `OpenColibri` spelling: the PHP namespace
-  `OpenColibri\SyliusAdminPasskeyLoginPlugin`, the Twig namespace `@OpenColibriSyliusAdminPasskeyLoginPlugin`
-  and the extension alias `open_colibri_sylius_admin_passkey_login` (with an underscore between `open` and `colibri`).
-  Do not use these spellings for new identifiers.
+  `OpenColibri\SyliusAdminPasskeyLoginPlugin` and the Twig namespace `@OpenColibriSyliusAdminPasskeyLoginPlugin`.
+  Do not use these spellings for new identifiers. The extension alias would be derived as
+  `open_colibri_sylius_admin_passkey_login`, so the plugin sets it explicitly to the long prefix.
 
 ## License
 

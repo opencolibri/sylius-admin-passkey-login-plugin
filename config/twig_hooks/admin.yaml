@@ -6,14 +6,11 @@ sylius_twig_hooks:
                 template: '@OpenColibriSyliusAdminPasskeyLoginPlugin/admin/security/login/passkey_button.html.twig'
                 priority: 50
 
-        # Admin user update page
+        # Admin user update page: below the core personal_information section (priority 0)
         'sylius_admin.admin_user.update.content.form.sections#right':
-            personal_information:
-                template: '@SyliusAdmin/admin_user/form/sections/personal_information.html.twig'
-                priority: 100
             passkey_setup:
                 template: '@OpenColibriSyliusAdminPasskeyLoginPlugin/form/sections/passkey_setup.html.twig'
-                priority: 0
+                priority: -100
 
         # Passkey rename page
         'opencolibri_sylius_admin_passkey_login.admin.passkey.rename.content.header':
