@@ -58,8 +58,8 @@ final class OpenColibriSyliusAdminPasskeyLoginExtension extends AbstractResource
     private function resolveProfile(ContainerBuilder $container): string
     {
         $configs = array_map(
-            static fn (array $config): array => array_intersect_key($config, ['profile' => true]),
-            $container->getExtensionConfig(self::ALIAS),
+            static fn (mixed $profile): array => ['profile' => $profile],
+            array_column($container->getExtensionConfig(self::ALIAS), 'profile'),
         );
 
         /** @var array<array<mixed>> $configs */
