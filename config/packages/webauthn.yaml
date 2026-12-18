@@ -1,5 +1,5 @@
 webauthn:
-    credential_repository: OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepository
+    credential_repository: opencolibri_sylius_admin_passkey_login.repository.admin_passkey_credential_record
     user_repository: opencolibri_sylius_admin_passkey_login.repository.admin_passkey_user_entity
 
     creation_profiles:

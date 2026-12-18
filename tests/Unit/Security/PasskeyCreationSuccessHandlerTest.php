@@ -92,7 +92,7 @@ final class PasskeyCreationSuccessHandlerTest extends TestCase
 
     private function createPasskey(AdminUserInterface $owner): AdminPasskey
     {
-        return AdminPasskey::fromCredentialRecord($owner, CredentialRecord::create(
+        return new AdminPasskey($owner, CredentialRecord::create(
             publicKeyCredentialId: self::CREDENTIAL_ID,
             type: 'public-key',
             transports: [],

@@ -9,6 +9,9 @@ use OpenColibri\SyliusAdminPasskeyLoginPlugin\Checker\AdminPasskeyCheckerInterfa
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Controller\DeletePasskeyAction;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Controller\RenamePasskeyAction;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskey;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Factory\AdminPasskeyFactory;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Factory\AdminPasskeyFactoryInterface;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyCredentialRecordRepository;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepository;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyUserEntityRepository;
@@ -41,6 +44,9 @@ final class PluginWiringTest extends KernelTestCase
         yield 'user handle generator interface' => [UserHandleGeneratorInterface::class, UserHandleGenerator::class];
         yield 'passkey repository' => ['opencolibri_sylius_admin_passkey_login.repository.admin_passkey', AdminPasskeyRepository::class];
         yield 'passkey repository interface' => [AdminPasskeyRepositoryInterface::class, AdminPasskeyRepository::class];
+        yield 'passkey factory' => ['opencolibri_sylius_admin_passkey_login.factory.admin_passkey', AdminPasskeyFactory::class];
+        yield 'passkey factory interface' => [AdminPasskeyFactoryInterface::class, AdminPasskeyFactory::class];
+        yield 'credential record repository' => ['opencolibri_sylius_admin_passkey_login.repository.admin_passkey_credential_record', AdminPasskeyCredentialRecordRepository::class];
         yield 'user entity repository' => ['opencolibri_sylius_admin_passkey_login.repository.admin_passkey_user_entity', AdminPasskeyUserEntityRepository::class];
         yield 'creation success handler' => ['opencolibri_sylius_admin_passkey_login.security.passkey_creation_success_handler', PasskeyCreationSuccessHandler::class];
         yield 'authentication success handler' => ['opencolibri_sylius_admin_passkey_login.security.passkey_authentication_success_handler', PasskeyAuthenticationSuccessHandler::class];
@@ -49,7 +55,7 @@ final class PluginWiringTest extends KernelTestCase
         yield 'rename controller' => ['opencolibri_sylius_admin_passkey_login.controller.rename_passkey', RenamePasskeyAction::class];
         yield 'passkey checker' => ['opencolibri_sylius_admin_passkey_login.checker.admin_passkey', AdminPasskeyChecker::class];
         yield 'passkey checker interface' => [AdminPasskeyCheckerInterface::class, AdminPasskeyChecker::class];
-        yield 'twig extension' => ['opencolibri_sylius_admin_passkey_login.twig.admin_passkey_extension', AdminPasskeyExtension::class];
+        yield 'twig extension' => ['opencolibri_sylius_admin_passkey_login.twig.extension.admin_passkey', AdminPasskeyExtension::class];
     }
 
     /** @param class-string $class */
@@ -63,7 +69,7 @@ final class PluginWiringTest extends KernelTestCase
     {
         $container = self::getContainer();
 
-        self::assertInstanceOf(AdminPasskeyRepository::class, $container->get(CredentialRecordRepositoryInterface::class));
+        self::assertInstanceOf(AdminPasskeyCredentialRecordRepository::class, $container->get(CredentialRecordRepositoryInterface::class));
         self::assertInstanceOf(AdminPasskeyUserEntityRepository::class, $container->get(PublicKeyCredentialUserEntityRepositoryInterface::class));
     }
 
@@ -74,6 +80,17 @@ final class PluginWiringTest extends KernelTestCase
 
         self::assertSame('opencolibri_admin_passkey', $entityManager->getClassMetadata(AdminPasskey::class)->getTableName());
         self::assertInstanceOf(AdminPasskeyRepository::class, $entityManager->getRepository(AdminPasskey::class));
+    }
+
+    public function testThePasskeyIsASyliusResource(): void
+    {
+        $container = self::getContainer();
+
+        self::assertSame(AdminPasskey::class, $container->getParameter('opencolibri_sylius_admin_passkey_login.model.admin_passkey.class'));
+        self::assertSame(
+            self::getContainer()->get('doctrine.orm.entity_manager'),
+            $container->get('opencolibri_sylius_admin_passkey_login.manager.admin_passkey'),
+        );
     }
 
     public function testThePasskeyOwnerIsLoadedBeforeTheUserProvider(): void
