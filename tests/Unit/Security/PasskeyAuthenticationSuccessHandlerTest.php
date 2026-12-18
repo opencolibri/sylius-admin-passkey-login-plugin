@@ -35,15 +35,25 @@ final class PasskeyAuthenticationSuccessHandlerTest extends TestCase
         self::assertFalse($request->getSession()->has('_security.admin.target_path'));
     }
 
-    private function createHandler(): PasskeyAuthenticationSuccessHandler
+    public function testItRedirectsToTheConfiguredDefaultTarget(): void
+    {
+        $response = $this->createHandler('app_dashboard')->onAuthenticationSuccess($this->createRequest(), $this->createStub(TokenInterface::class));
+
+        self::assertSame('/app/', json_decode((string) $response->getContent(), true)['redirect']);
+    }
+
+    private function createHandler(string $defaultTargetRoute = 'sylius_admin_dashboard'): PasskeyAuthenticationSuccessHandler
     {
         $security = $this->createStub(Security::class);
         $security->method('getFirewallConfig')->willReturn(new FirewallConfig('admin', 'security.user_checker'));
 
         $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
-        $urlGenerator->method('generate')->willReturnMap([['sylius_admin_dashboard', [], UrlGeneratorInterface::ABSOLUTE_PATH, '/admin/']]);
+        $urlGenerator->method('generate')->willReturnMap([
+            ['sylius_admin_dashboard', [], UrlGeneratorInterface::ABSOLUTE_PATH, '/admin/'],
+            ['app_dashboard', [], UrlGeneratorInterface::ABSOLUTE_PATH, '/app/'],
+        ]);
 
-        return new PasskeyAuthenticationSuccessHandler($security, $urlGenerator);
+        return new PasskeyAuthenticationSuccessHandler($security, $urlGenerator, $defaultTargetRoute);
     }
 
     private function createRequest(): Request

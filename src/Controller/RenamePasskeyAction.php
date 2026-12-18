@@ -30,6 +30,7 @@ final class RenamePasskeyAction
         private readonly FormFactoryInterface $formFactory,
         private readonly UrlGeneratorInterface $generator,
         private readonly Environment $twig,
+        private readonly string $adminUserUpdateRoute = 'sylius_admin_admin_user_update',
     ) {
     }
 
@@ -57,7 +58,7 @@ final class RenamePasskeyAction
                 $session->getFlashBag()->add('success', 'opencolibri_sylius_admin_passkey_login.passkey_renamed');
             }
 
-            return new RedirectResponse($this->generator->generate('sylius_admin_admin_user_update', ['id' => $adminUser->getId()]));
+            return new RedirectResponse($this->generator->generate($this->adminUserUpdateRoute, ['id' => $adminUser->getId()]));
         }
 
         return new Response(

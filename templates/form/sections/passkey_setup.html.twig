@@ -15,11 +15,12 @@
             </p>
         {% else %}
             {% set passkeys = opencolibri_admin_passkeys(resource) %}
+            {% set registration_urls = opencolibri_admin_passkey_registration_urls() %}
 
             <div
                 data-opencolibri-admin-passkey
-                data-options-url="{{ path('webauthn.controller.creation.request.opencolibri_admin_passkey') }}"
-                data-result-url="{{ path('webauthn.controller.creation.response.opencolibri_admin_passkey') }}"
+                data-options-url="{{ registration_urls.options }}"
+                data-result-url="{{ registration_urls.result }}"
                 data-message-unsupported="{{ 'opencolibri_sylius_admin_passkey_login.ui.error_unsupported'|trans }}"
                 data-message-cancelled="{{ 'opencolibri_sylius_admin_passkey_login.ui.error_cancelled'|trans }}"
                 data-message-already-registered="{{ 'opencolibri_sylius_admin_passkey_login.ui.error_already_registered'|trans }}"

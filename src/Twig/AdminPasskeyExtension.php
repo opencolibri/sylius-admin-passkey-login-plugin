@@ -21,6 +21,8 @@ final class AdminPasskeyExtension extends AbstractExtension
         private readonly AdminPasskeyCheckerInterface $adminPasskeyChecker,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly string $firewallName = 'admin',
+        private readonly string $profile = 'opencolibri_admin_passkey',
+        private readonly string $adminUserUpdateRoute = 'sylius_admin_admin_user_update',
     ) {
     }
 
@@ -30,6 +32,8 @@ final class AdminPasskeyExtension extends AbstractExtension
             new TwigFunction('opencolibri_admin_passkeys', $this->getPasskeys(...)),
             new TwigFunction('opencolibri_admin_passkey_exists', $this->adminPasskeyChecker->hasPasskey(...)),
             new TwigFunction('opencolibri_admin_passkey_login_urls', $this->getLoginUrls(...)),
+            new TwigFunction('opencolibri_admin_passkey_registration_urls', $this->getRegistrationUrls(...)),
+            new TwigFunction('opencolibri_admin_passkey_admin_user_path', $this->getAdminUserPath(...)),
         ];
     }
 
@@ -37,6 +41,21 @@ final class AdminPasskeyExtension extends AbstractExtension
     public function getPasskeys(AdminUserInterface $adminUser): array
     {
         return $this->adminPasskeyRepository->findByAdminUser($adminUser);
+    }
+
+    /** @return array{options: string, result: string} */
+    public function getRegistrationUrls(): array
+    {
+        return [
+            'options' => $this->urlGenerator->generate('webauthn.controller.creation.request.' . $this->profile),
+            'result' => $this->urlGenerator->generate('webauthn.controller.creation.response.' . $this->profile),
+        ];
+    }
+
+    /** Path of the page with the passkeys of the admin user. */
+    public function getAdminUserPath(AdminUserInterface $adminUser): string
+    {
+        return $this->urlGenerator->generate($this->adminUserUpdateRoute, ['id' => $adminUser->getId()]);
     }
 
     /** @return array{options: string, result: string}|null */
