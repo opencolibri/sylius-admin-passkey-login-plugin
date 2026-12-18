@@ -55,7 +55,7 @@ final class PluginWiringTest extends KernelTestCase
         yield 'rename controller' => ['opencolibri_sylius_admin_passkey_login.controller.rename_passkey', RenamePasskeyAction::class];
         yield 'passkey checker' => ['opencolibri_sylius_admin_passkey_login.checker.admin_passkey', AdminPasskeyChecker::class];
         yield 'passkey checker interface' => [AdminPasskeyCheckerInterface::class, AdminPasskeyChecker::class];
-        yield 'twig extension' => ['opencolibri_sylius_admin_passkey_login.twig.admin_passkey_extension', AdminPasskeyExtension::class];
+        yield 'twig extension' => ['opencolibri_sylius_admin_passkey_login.twig.extension.admin_passkey', AdminPasskeyExtension::class];
     }
 
     /** @param class-string $class */
