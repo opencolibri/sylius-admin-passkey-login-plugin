@@ -135,7 +135,8 @@ All options are optional; these are the defaults:
 ```yaml
 # config/packages/opencolibri_sylius_admin_passkey_login.yaml
 opencolibri_sylius_admin_passkey_login:
-    # Firewall with the passkey login (the "webauthn" block of step 5 of the installation).
+    # Firewall with the passkey login (the "webauthn" block of step 5 of the installation). Only used to build
+    # the URLs of the login button: the firewall itself is configured in your security.yaml.
     firewall: admin
     # Name of the WebAuthn profiles and of the registration controller configured by the plugin.
     profile: opencolibri_admin_passkey
@@ -149,9 +150,14 @@ opencolibri_sylius_admin_passkey_login:
         admin_user_update: sylius_admin_admin_user_update
 ```
 
+The `routes` options cover only these two places. The other links of the plugin pages, such as the dashboard and the
+admin users list in the breadcrumb of the rename page, use the Sylius routes; override the templates through their
+Twig hooks to change them.
+
 If you change `profile`, use the same name in the `webauthn.authentication.profile` option of your firewall and in
 the WebAuthn overrides below. The registration routes are named after it
-(`webauthn.controller.creation.request.<profile>`, `webauthn.controller.creation.response.<profile>`).
+(`webauthn.controller.creation.request.<profile>`, `webauthn.controller.creation.response.<profile>`). The profile is needed at compile time, so it cannot be set through
+an environment variable (`%env()%`).
 
 The options are available as container parameters (`opencolibri_sylius_admin_passkey_login.firewall`, `….profile`,
 `….routes.default_target`, `….routes.admin_user_update`). Templates get the URLs through the Twig functions

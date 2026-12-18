@@ -12,6 +12,7 @@ use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskeyInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Factory\AdminPasskeyFactory;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepository;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Unit\Fixture\CustomAdminPasskey;
@@ -81,9 +82,36 @@ final class OpenColibriSyliusAdminPasskeyLoginExtensionTest extends TestCase
         self::assertSame('required', $webauthn['creation_profiles']['custom_profile']['authenticator_selection_criteria']['resident_key']);
     }
 
+    public function testTheWebauthnDefaultsOnlyNeedTheProfile(): void
+    {
+        // The other options are only processed when the extension is loaded.
+        $container = new ContainerBuilder();
+        $container->prependExtensionConfig('opencolibri_sylius_admin_passkey_login', [
+            'profile' => '%passkey_profile%',
+            'user_handle_secret' => '%env(PASSKEY_USER_HANDLE_SECRET)%',
+            'resources' => ['admin_passkey' => ['classes' => ['model' => '%env(PASSKEY_MODEL)%']]],
+        ]);
+        $container->setParameter('passkey_profile', 'custom_profile');
+
+        (new OpenColibriSyliusAdminPasskeyLoginExtension())->prepend($container);
+
+        self::assertSame(['custom_profile'], array_keys($container->getExtensionConfig('webauthn')[0]['creation_profiles']));
+    }
+
+    public function testTheProfileCannotUseAnEnvironmentVariable(): void
+    {
+        $container = new ContainerBuilder();
+        $container->prependExtensionConfig('opencolibri_sylius_admin_passkey_login', ['profile' => '%env(PASSKEY_PROFILE)%']);
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage('"opencolibri_sylius_admin_passkey_login.profile" cannot use environment variables');
+
+        (new OpenColibriSyliusAdminPasskeyLoginExtension())->prepend($container);
+    }
+
     public function testTheUserHandleSecretCannotBeEmpty(): void
     {
-        $this->expectException(\Symfony\Component\Config\Definition\Exception\InvalidConfigurationException::class);
+        $this->expectException(InvalidConfigurationException::class);
 
         (new Processor())->processConfiguration(new Configuration(), [['user_handle_secret' => '']]);
     }

@@ -7,6 +7,7 @@ namespace OpenColibri\SyliusAdminPasskeyLoginPlugin\DependencyInjection;
 use Sylius\Bundle\CoreBundle\DependencyInjection\PrependDoctrineMigrationsTrait;
 use Sylius\Bundle\ResourceBundle\DependencyInjection\Extension\AbstractResourceExtension;
 use Sylius\Bundle\ResourceBundle\SyliusResourceBundle;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -47,9 +48,34 @@ final class OpenColibriSyliusAdminPasskeyLoginExtension extends AbstractResource
         $this->prependDoctrineMapping($container);
         $this->prependDoctrineMigrations($container);
 
+        $this->prependWebauthn($container, $this->resolveProfile($container));
+    }
+
+    /**
+     * Resolves only the "profile" option: the other options are not needed before the extensions are loaded.
+     * The profile names the WebAuthn configuration, so it has to be known at compile time.
+     */
+    private function resolveProfile(ContainerBuilder $container): string
+    {
+        $configs = array_map(
+            static fn (array $config): array => array_intersect_key($config, ['profile' => true]),
+            $container->getExtensionConfig(self::ALIAS),
+        );
+
         /** @var array<array<mixed>> $configs */
-        $configs = $container->getParameterBag()->resolveValue($container->getExtensionConfig(self::ALIAS));
-        $this->prependWebauthn($container, $this->processPluginConfiguration($configs)['profile']);
+        $configs = $container->getParameterBag()->resolveValue($configs);
+        $profile = $this->processPluginConfiguration($configs)['profile'];
+
+        $usedEnvs = [];
+        $container->resolveEnvPlaceholders($profile, null, $usedEnvs);
+        if ([] !== $usedEnvs) {
+            throw new InvalidConfigurationException(sprintf(
+                'The option "%s.profile" cannot use environment variables: it names the WebAuthn profiles, which are configured at compile time.',
+                self::ALIAS,
+            ));
+        }
+
+        return $profile;
     }
 
     /**

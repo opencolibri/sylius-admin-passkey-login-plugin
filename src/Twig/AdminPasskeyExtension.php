@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OpenColibri\SyliusAdminPasskeyLoginPlugin\Twig;
 
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Checker\AdminPasskeyCheckerInterface;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\DependencyInjection\Configuration;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskeyInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use Sylius\Component\Core\Model\AdminUserInterface;
@@ -20,9 +21,9 @@ final class AdminPasskeyExtension extends AbstractExtension
         private readonly AdminPasskeyRepositoryInterface $adminPasskeyRepository,
         private readonly AdminPasskeyCheckerInterface $adminPasskeyChecker,
         private readonly UrlGeneratorInterface $urlGenerator,
-        private readonly string $firewallName = 'admin',
-        private readonly string $profile = 'opencolibri_admin_passkey',
-        private readonly string $adminUserUpdateRoute = 'sylius_admin_admin_user_update',
+        private readonly string $firewallName = Configuration::DEFAULT_FIREWALL,
+        private readonly string $profile = Configuration::DEFAULT_PROFILE,
+        private readonly string $adminUserUpdateRoute = Configuration::DEFAULT_ADMIN_USER_UPDATE_ROUTE,
     ) {
     }
 

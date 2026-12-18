@@ -14,7 +14,13 @@ use Symfony\Component\Config\Definition\ConfigurationInterface;
 
 final class Configuration implements ConfigurationInterface
 {
+    public const DEFAULT_FIREWALL = 'admin';
+
     public const DEFAULT_PROFILE = 'opencolibri_admin_passkey';
+
+    public const DEFAULT_TARGET_ROUTE = 'sylius_admin_dashboard';
+
+    public const DEFAULT_ADMIN_USER_UPDATE_ROUTE = 'sylius_admin_admin_user_update';
 
     public function getConfigTreeBuilder(): TreeBuilder
     {
@@ -32,8 +38,8 @@ final class Configuration implements ConfigurationInterface
         $node
             ->children()
                 ->scalarNode('firewall')
-                    ->info('Name of the firewall where the passkey login is enabled.')
-                    ->defaultValue('admin')
+                    ->info('Name of the firewall with the passkey login. Only used to build the URLs of the login button: the firewall itself is configured in security.yaml.')
+                    ->defaultValue(self::DEFAULT_FIREWALL)
                     ->cannotBeEmpty()
                 ->end()
                 ->scalarNode('profile')
@@ -51,12 +57,12 @@ final class Configuration implements ConfigurationInterface
                     ->children()
                         ->scalarNode('default_target')
                             ->info('Route to redirect to after a passkey login, when no target path is stored in the session.')
-                            ->defaultValue('sylius_admin_dashboard')
+                            ->defaultValue(self::DEFAULT_TARGET_ROUTE)
                             ->cannotBeEmpty()
                         ->end()
                         ->scalarNode('admin_user_update')
                             ->info('Route of the page with the passkeys of an admin user (receives the "id" parameter): redirect after renaming, back button and breadcrumb of the rename page.')
-                            ->defaultValue('sylius_admin_admin_user_update')
+                            ->defaultValue(self::DEFAULT_ADMIN_USER_UPDATE_ROUTE)
                             ->cannotBeEmpty()
                         ->end()
                     ->end()
