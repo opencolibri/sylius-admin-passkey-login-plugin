@@ -6,8 +6,8 @@ namespace Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Unit\Repository;
 
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
-use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskey;
-use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskeyInterface;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyUserEntityRepository;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\UserHandleGenerator;
 use Sylius\Component\Core\Model\AdminUser;
@@ -20,7 +20,7 @@ final class AdminPasskeyUserEntityRepositoryTest extends TestCase
     /** @var UserRepositoryInterface<AdminUserInterface>&Stub */
     private UserRepositoryInterface&Stub $adminUserRepository;
 
-    private AdminPasskeyRepository&Stub $adminPasskeyRepository;
+    private AdminPasskeyRepositoryInterface&Stub $adminPasskeyRepository;
 
     private UserHandleGenerator $userHandleGenerator;
 
@@ -29,7 +29,7 @@ final class AdminPasskeyUserEntityRepositoryTest extends TestCase
     protected function setUp(): void
     {
         $this->adminUserRepository = $this->createStub(UserRepositoryInterface::class);
-        $this->adminPasskeyRepository = $this->createStub(AdminPasskeyRepository::class);
+        $this->adminPasskeyRepository = $this->createStub(AdminPasskeyRepositoryInterface::class);
         $this->userHandleGenerator = new UserHandleGenerator('secret');
 
         $this->repository = new AdminPasskeyUserEntityRepository(
@@ -95,10 +95,10 @@ final class AdminPasskeyUserEntityRepositoryTest extends TestCase
     public function testItFindsTheAdminByUserHandleThroughItsPasskeys(): void
     {
         $adminUser = $this->createAdmin();
-        $passkey = $this->createStub(AdminPasskey::class);
+        $passkey = $this->createStub(AdminPasskeyInterface::class);
         $passkey->method('getAdminUser')->willReturn($adminUser);
-        $this->adminPasskeyRepository->method('findOneBy')->willReturnMap([
-            [['userHandle' => 'handle'], null, $passkey],
+        $this->adminPasskeyRepository->method('findOneByUserHandle')->willReturnMap([
+            ['handle', $passkey],
         ]);
 
         self::assertSame('ada', $this->repository->findOneByUserHandle('handle')?->name);

@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace OpenColibri\SyliusAdminPasskeyLoginPlugin\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
-use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskeyInterface;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use Sylius\Component\Core\Model\AdminUserInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -20,8 +21,9 @@ final class DeletePasskeyAction
 {
     public const CSRF_TOKEN_PREFIX = 'opencolibri_admin_passkey_delete_';
 
+    /** @param AdminPasskeyRepositoryInterface<AdminPasskeyInterface> $adminPasskeyRepository */
     public function __construct(
-        private readonly AdminPasskeyRepository $adminPasskeyRepository,
+        private readonly AdminPasskeyRepositoryInterface $adminPasskeyRepository,
         private readonly EntityManagerInterface $entityManager,
         private readonly Security $security,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,

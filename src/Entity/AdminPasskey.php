@@ -15,7 +15,7 @@ use Webauthn\TrustPath\TrustPath;
 #[ORM\Entity(repositoryClass: AdminPasskeyRepository::class)]
 #[ORM\Table(name: 'opencolibri_admin_passkey')]
 #[ORM\Index(name: 'opencolibri_admin_passkey_user_handle_idx', columns: ['user_handle'])]
-class AdminPasskey
+class AdminPasskey implements AdminPasskeyInterface
 {
     public const NAME_MAX_LENGTH = 100;
 

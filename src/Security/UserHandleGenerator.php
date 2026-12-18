@@ -6,7 +6,7 @@ namespace OpenColibri\SyliusAdminPasskeyLoginPlugin\Security;
 
 use Sylius\Component\Core\Model\AdminUserInterface;
 
-final class UserHandleGenerator
+final class UserHandleGenerator implements UserHandleGeneratorInterface
 {
     public function __construct(
         #[\SensitiveParameter]

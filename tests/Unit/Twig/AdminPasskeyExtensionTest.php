@@ -6,7 +6,7 @@ namespace Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Unit\Twig;
 
 use PHPUnit\Framework\TestCase;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Checker\AdminPasskeyChecker;
-use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Twig\AdminPasskeyExtension;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -37,7 +37,7 @@ final class AdminPasskeyExtensionTest extends TestCase
 
     private function createExtension(UrlGeneratorInterface $urlGenerator): AdminPasskeyExtension
     {
-        $repository = $this->createStub(AdminPasskeyRepository::class);
+        $repository = $this->createStub(AdminPasskeyRepositoryInterface::class);
 
         return new AdminPasskeyExtension($repository, new AdminPasskeyChecker($repository), $urlGenerator);
     }

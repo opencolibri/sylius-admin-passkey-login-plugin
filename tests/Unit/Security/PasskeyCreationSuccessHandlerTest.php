@@ -8,7 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskey;
-use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyCreationSuccessHandler;
 use Sylius\Component\Core\Model\AdminUser;
 use Sylius\Component\Core\Model\AdminUserInterface;
@@ -70,7 +70,7 @@ final class PasskeyCreationSuccessHandlerTest extends TestCase
 
     private function createHandler(AdminPasskey $passkey, AdminUserInterface $loggedInUser, bool $expectFlush): PasskeyCreationSuccessHandler
     {
-        $repository = $this->createStub(AdminPasskeyRepository::class);
+        $repository = $this->createStub(AdminPasskeyRepositoryInterface::class);
         $repository->method('findOneByPublicKeyCredentialId')->willReturnCallback(
             static fn (string $id): ?AdminPasskey => self::CREDENTIAL_ID === $id ? $passkey : null,
         );
