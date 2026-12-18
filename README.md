@@ -172,6 +172,9 @@ decorated:
 | `Security\UserHandleGeneratorInterface` | `opencolibri_sylius_admin_passkey_login.security.user_handle_generator` |
 
 The interfaces are registered as autowiring aliases. Passkeys are exposed as `Entity\AdminPasskeyInterface`.
+Every other service of the plugin is registered as `opencolibri_sylius_admin_passkey_login.<type>.<name>` with an
+alias for its class (e.g. `….controller.delete_passkey`, `….twig.extension.admin_passkey`,
+`….grid.mutator.admin_user`).
 
 ```php
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Checker\AdminPasskeyCheckerInterface;
