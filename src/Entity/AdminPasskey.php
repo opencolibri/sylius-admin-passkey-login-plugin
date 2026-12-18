@@ -14,6 +14,8 @@ use Webauthn\TrustPath\TrustPath;
 /**
  * Mapped superclass: Sylius maps it as an entity unless the application configures its own model
  * (opencolibri_sylius_admin_passkey_login.resources.admin_passkey.classes.model) extending this class.
+ *
+ * The mapped properties stay private: Doctrine ORM 2 ignores non-private properties of a mapped superclass.
  */
 #[ORM\MappedSuperclass]
 #[ORM\Table(name: 'opencolibri_admin_passkey')]
@@ -25,64 +27,64 @@ class AdminPasskey implements AdminPasskeyInterface
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'IDENTITY')]
     #[ORM\Column(type: Types::INTEGER)]
-    protected ?int $id = null;
+    private ?int $id = null;
 
     #[ORM\ManyToOne(targetEntity: AdminUserInterface::class)]
     #[ORM\JoinColumn(name: 'admin_user_id', nullable: false, onDelete: 'CASCADE')]
-    protected AdminUserInterface $adminUser;
+    private AdminUserInterface $adminUser;
 
     #[ORM\Column(type: Types::STRING, length: 100, nullable: true)]
-    protected ?string $name = null;
+    private ?string $name = null;
 
     #[ORM\Column(name: 'credential_id_hash', type: Types::STRING, length: 64, unique: true)]
-    protected string $credentialIdHash;
+    private string $credentialIdHash;
 
     #[ORM\Column(name: 'public_key_credential_id', type: 'base64')]
-    protected string $publicKeyCredentialId;
+    private string $publicKeyCredentialId;
 
     #[ORM\Column(type: Types::STRING, length: 32)]
-    protected string $type;
+    private string $type;
 
     /** @var list<string> */
     #[ORM\Column(type: Types::JSON)]
-    protected array $transports;
+    private array $transports;
 
     #[ORM\Column(name: 'attestation_type', type: Types::STRING, length: 32)]
-    protected string $attestationType;
+    private string $attestationType;
 
     #[ORM\Column(name: 'trust_path', type: 'trust_path')]
-    protected TrustPath $trustPath;
+    private TrustPath $trustPath;
 
     #[ORM\Column(type: 'aaguid')]
-    protected Uuid $aaguid;
+    private Uuid $aaguid;
 
     #[ORM\Column(name: 'credential_public_key', type: 'base64')]
-    protected string $credentialPublicKey;
+    private string $credentialPublicKey;
 
     #[ORM\Column(name: 'user_handle', type: Types::STRING, length: 64)]
-    protected string $userHandle;
+    private string $userHandle;
 
     #[ORM\Column(type: Types::BIGINT)]
-    protected int|string $counter;
+    private int|string $counter;
 
     /** @var array<string, mixed>|null */
     #[ORM\Column(name: 'other_ui', type: Types::JSON, nullable: true)]
-    protected ?array $otherUI;
+    private ?array $otherUI;
 
     #[ORM\Column(name: 'backup_eligible', type: Types::BOOLEAN, nullable: true)]
-    protected ?bool $backupEligible;
+    private ?bool $backupEligible;
 
     #[ORM\Column(name: 'backup_status', type: Types::BOOLEAN, nullable: true)]
-    protected ?bool $backupStatus;
+    private ?bool $backupStatus;
 
     #[ORM\Column(name: 'uv_initialized', type: Types::BOOLEAN, nullable: true)]
-    protected ?bool $uvInitialized;
+    private ?bool $uvInitialized;
 
     #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
-    protected \DateTimeImmutable $createdAt;
+    private \DateTimeImmutable $createdAt;
 
     #[ORM\Column(name: 'last_used_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
-    protected ?\DateTimeImmutable $lastUsedAt = null;
+    private ?\DateTimeImmutable $lastUsedAt = null;
 
     public function __construct(AdminUserInterface $adminUser, CredentialRecord $credentialRecord, \DateTimeImmutable $createdAt)
     {
