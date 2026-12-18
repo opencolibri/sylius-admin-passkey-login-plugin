@@ -10,9 +10,23 @@ use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryI
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Twig\AdminPasskeyExtension;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Twig\TwigFunction;
 
 final class AdminPasskeyExtensionTest extends TestCase
 {
+    public function testItRegistersItsFunctionsWithTheShortPrefix(): void
+    {
+        $names = array_map(
+            static fn (TwigFunction $function): string => $function->getName(),
+            $this->createExtension($this->createStub(UrlGeneratorInterface::class))->getFunctions(),
+        );
+
+        self::assertSame(
+            ['opencolibri_admin_passkeys', 'opencolibri_admin_passkey_exists', 'opencolibri_admin_passkey_login_urls'],
+            $names,
+        );
+    }
+
     public function testItReturnsTheLoginUrlsOfTheAdminFirewall(): void
     {
         $urlGenerator = $this->createStub(UrlGeneratorInterface::class);

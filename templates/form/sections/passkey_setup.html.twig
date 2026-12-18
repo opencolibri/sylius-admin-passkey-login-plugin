@@ -17,7 +17,7 @@
             {% set passkeys = opencolibri_admin_passkeys(resource) %}
 
             <div
-                data-opencolibri-passkey
+                data-opencolibri-admin-passkey
                 data-options-url="{{ path('webauthn.controller.creation.request.opencolibri_admin_passkey') }}"
                 data-result-url="{{ path('webauthn.controller.creation.response.opencolibri_admin_passkey') }}"
                 data-message-unsupported="{{ 'opencolibri_sylius_admin_passkey_login.ui.error_unsupported'|trans }}"
@@ -64,7 +64,7 @@
                                                 <button
                                                     type="button"
                                                     class="btn btn-ghost-danger btn-sm"
-                                                    data-opencolibri-passkey-delete
+                                                    data-opencolibri-admin-passkey-delete
                                                     data-url="{{ path('opencolibri_sylius_admin_passkey_login_admin_passkey_delete', {id: passkey.id}) }}"
                                                     data-csrf-token="{{ csrf_token('opencolibri_admin_passkey_delete_' ~ passkey.id) }}"
                                                     data-confirm="{{ 'opencolibri_sylius_admin_passkey_login.ui.delete_confirm'|trans({'%name%': passkey.name ?? 'opencolibri_sylius_admin_passkey_login.ui.unnamed_passkey'|trans}) }}"
@@ -88,15 +88,15 @@
                         maxlength="100"
                         placeholder="{{ 'opencolibri_sylius_admin_passkey_login.ui.name_placeholder'|trans }}"
                         aria-label="{{ 'opencolibri_sylius_admin_passkey_login.ui.name_placeholder'|trans }}"
-                        data-opencolibri-passkey-name
+                        data-opencolibri-admin-passkey-name
                     >
-                    <button type="button" class="btn btn-primary" data-opencolibri-passkey-add>
+                    <button type="button" class="btn btn-primary" data-opencolibri-admin-passkey-add>
                         {{ ux_icon('tabler:plus', {class: 'icon'}) }}
                         {{ 'opencolibri_sylius_admin_passkey_login.ui.add_passkey'|trans }}
                     </button>
                 </div>
 
-                <div class="alert alert-danger mt-3 mb-0 d-none" role="alert" data-opencolibri-passkey-error></div>
+                <div class="alert alert-danger mt-3 mb-0 d-none" role="alert" data-opencolibri-admin-passkey-error></div>
             </div>
         {% endif %}
     </div>
