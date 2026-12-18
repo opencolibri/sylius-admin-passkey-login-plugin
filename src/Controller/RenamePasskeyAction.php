@@ -10,8 +10,7 @@ use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskey;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskeyInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Form\Type\PasskeyRenameType;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
-use Sylius\Component\Core\Model\AdminUserInterface;
-use Symfony\Bundle\SecurityBundle\Security;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\Voter\AdminPasskeyVoter;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -19,6 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Twig\Environment;
 
 final class RenamePasskeyAction
@@ -27,7 +27,7 @@ final class RenamePasskeyAction
     public function __construct(
         private readonly AdminPasskeyRepositoryInterface $adminPasskeyRepository,
         private readonly EntityManagerInterface $entityManager,
-        private readonly Security $security,
+        private readonly AuthorizationCheckerInterface $authorizationChecker,
         private readonly FormFactoryInterface $formFactory,
         private readonly UrlGeneratorInterface $generator,
         private readonly Environment $twig,
@@ -37,13 +37,8 @@ final class RenamePasskeyAction
 
     public function __invoke(Request $request, int $id): Response
     {
-        $adminUser = $this->security->getUser();
         $passkey = $this->adminPasskeyRepository->find($id);
-        if (
-            null === $passkey ||
-            !$adminUser instanceof AdminUserInterface ||
-            $passkey->getAdminUser()->getId() !== $adminUser->getId()
-        ) {
+        if (null === $passkey || !$this->authorizationChecker->isGranted(AdminPasskeyVoter::MANAGE, $passkey)) {
             throw new NotFoundHttpException('Passkey not found.');
         }
 
@@ -59,7 +54,7 @@ final class RenamePasskeyAction
                 $session->getFlashBag()->add('success', 'opencolibri_sylius_admin_passkey_login.passkey_renamed');
             }
 
-            return new RedirectResponse($this->generator->generate($this->adminUserUpdateRoute, ['id' => $adminUser->getId()]));
+            return new RedirectResponse($this->generator->generate($this->adminUserUpdateRoute, ['id' => $passkey->getAdminUser()->getId()]));
         }
 
         return new Response(

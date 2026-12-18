@@ -8,12 +8,12 @@ use Doctrine\ORM\EntityManagerInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskey;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskeyInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
-use Sylius\Component\Core\Model\AdminUserInterface;
-use Symfony\Bundle\SecurityBundle\Security;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\Voter\AdminPasskeyVoter;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Webauthn\Bundle\Security\Handler\SuccessHandler;
 use Webauthn\PublicKeyCredential;
 use Webauthn\PublicKeyCredentialOptions;
@@ -25,7 +25,7 @@ final class PasskeyCreationSuccessHandler implements SuccessHandler
     public function __construct(
         private readonly AdminPasskeyRepositoryInterface $adminPasskeyRepository,
         private readonly EntityManagerInterface $entityManager,
-        private readonly Security $security,
+        private readonly AuthorizationCheckerInterface $authorizationChecker,
     ) {
     }
 
@@ -41,12 +41,7 @@ final class PasskeyCreationSuccessHandler implements SuccessHandler
         $credentialId = is_string($data['id'] ?? null) ? base64_decode(strtr($data['id'], '-_', '+/'), true) : false;
         $passkey = false !== $credentialId ? $this->adminPasskeyRepository->findOneByPublicKeyCredentialId($credentialId) : null;
 
-        $adminUser = $this->security->getUser();
-        if (
-            null !== $passkey &&
-            $adminUser instanceof AdminUserInterface &&
-            $passkey->getAdminUser()->getId() === $adminUser->getId()
-        ) {
+        if (null !== $passkey && $this->authorizationChecker->isGranted(AdminPasskeyVoter::MANAGE, $passkey)) {
             $passkey->setName(AdminPasskey::normalizeName($data['name'] ?? null));
             $this->entityManager->flush();
         }
