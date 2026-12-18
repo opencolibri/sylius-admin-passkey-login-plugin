@@ -6,7 +6,8 @@ namespace OpenColibri\SyliusAdminPasskeyLoginPlugin\Security;
 
 use Doctrine\ORM\EntityManagerInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskey;
-use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskeyInterface;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use Sylius\Component\Core\Model\AdminUserInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -20,8 +21,9 @@ use Webauthn\PublicKeyCredentialUserEntity;
 
 final class PasskeyCreationSuccessHandler implements SuccessHandler
 {
+    /** @param AdminPasskeyRepositoryInterface<AdminPasskeyInterface> $adminPasskeyRepository */
     public function __construct(
-        private readonly AdminPasskeyRepository $adminPasskeyRepository,
+        private readonly AdminPasskeyRepositoryInterface $adminPasskeyRepository,
         private readonly EntityManagerInterface $entityManager,
         private readonly Security $security,
     ) {

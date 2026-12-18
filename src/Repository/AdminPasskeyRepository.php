@@ -7,22 +7,24 @@ namespace OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskey;
-use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\UserHandleGenerator;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskeyInterface;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\UserHandleGeneratorInterface;
 use Sylius\Component\Core\Model\AdminUserInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
-use Webauthn\Bundle\Repository\CanSaveCredentialRecord;
-use Webauthn\Bundle\Repository\CredentialRecordRepositoryInterface;
 use Webauthn\CredentialRecord;
 use Webauthn\PublicKeyCredentialUserEntity;
 
-/** @extends ServiceEntityRepository<AdminPasskey> */
-class AdminPasskeyRepository extends ServiceEntityRepository implements CredentialRecordRepositoryInterface, CanSaveCredentialRecord
+/**
+ * @extends ServiceEntityRepository<AdminPasskey>
+ * @implements AdminPasskeyRepositoryInterface<AdminPasskey>
+ */
+class AdminPasskeyRepository extends ServiceEntityRepository implements AdminPasskeyRepositoryInterface
 {
     public function __construct(
         ManagerRegistry $registry,
         private readonly Security $security,
-        private readonly UserHandleGenerator $userHandleGenerator,
+        private readonly UserHandleGeneratorInterface $userHandleGenerator,
         private readonly ClockInterface $clock,
     ) {
         parent::__construct($registry, AdminPasskey::class);
@@ -40,7 +42,7 @@ class AdminPasskeyRepository extends ServiceEntityRepository implements Credenti
         $passkeys = $this->findBy(['userHandle' => $publicKeyCredentialUserEntity->id]);
 
         return array_map(
-            static fn (AdminPasskey $passkey): CredentialRecord => $passkey->toCredentialRecord(),
+            static fn (AdminPasskeyInterface $passkey): CredentialRecord => $passkey->toCredentialRecord(),
             $passkeys,
         );
     }
@@ -61,9 +63,14 @@ class AdminPasskeyRepository extends ServiceEntityRepository implements Credenti
         $this->getEntityManager()->flush();
     }
 
-    public function findOneByPublicKeyCredentialId(string $publicKeyCredentialId): ?AdminPasskey
+    public function findOneByPublicKeyCredentialId(string $publicKeyCredentialId): ?AdminPasskeyInterface
     {
         return $this->findOneBy(['credentialIdHash' => AdminPasskey::hashCredentialId($publicKeyCredentialId)]);
+    }
+
+    public function findOneByUserHandle(string $userHandle): ?AdminPasskeyInterface
+    {
+        return $this->findOneBy(['userHandle' => $userHandle]);
     }
 
     /** @return list<AdminPasskey> */

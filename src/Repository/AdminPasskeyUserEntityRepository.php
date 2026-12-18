@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository;
 
-use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\UserHandleGenerator;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskeyInterface;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\UserHandleGeneratorInterface;
 use Sylius\Component\Core\Model\AdminUserInterface;
 use Sylius\Component\User\Canonicalizer\CanonicalizerInterface;
 use Sylius\Component\User\Repository\UserRepositoryInterface;
@@ -13,11 +14,14 @@ use Webauthn\PublicKeyCredentialUserEntity;
 
 final class AdminPasskeyUserEntityRepository implements PublicKeyCredentialUserEntityRepositoryInterface
 {
-    /** @param UserRepositoryInterface<AdminUserInterface> $adminUserRepository */
+    /**
+     * @param UserRepositoryInterface<AdminUserInterface> $adminUserRepository
+     * @param AdminPasskeyRepositoryInterface<AdminPasskeyInterface> $adminPasskeyRepository
+     */
     public function __construct(
         private readonly UserRepositoryInterface $adminUserRepository,
-        private readonly AdminPasskeyRepository $adminPasskeyRepository,
-        private readonly UserHandleGenerator $userHandleGenerator,
+        private readonly AdminPasskeyRepositoryInterface $adminPasskeyRepository,
+        private readonly UserHandleGeneratorInterface $userHandleGenerator,
         private readonly CanonicalizerInterface $canonicalizer,
     ) {
     }
@@ -34,7 +38,7 @@ final class AdminPasskeyUserEntityRepository implements PublicKeyCredentialUserE
 
     public function findOneByUserHandle(string $userHandle): ?PublicKeyCredentialUserEntity
     {
-        $passkey = $this->adminPasskeyRepository->findOneBy(['userHandle' => $userHandle]);
+        $passkey = $this->adminPasskeyRepository->findOneByUserHandle($userHandle);
 
         return null !== $passkey ? $this->createUserEntity($passkey->getAdminUser()) : null;
     }

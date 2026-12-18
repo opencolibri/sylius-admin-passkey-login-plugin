@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace OpenColibri\SyliusAdminPasskeyLoginPlugin\Checker;
 
-use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskeyInterface;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use Sylius\Component\Core\Model\AdminUserInterface;
 use Symfony\Contracts\Service\ResetInterface;
 
-final class AdminPasskeyChecker implements ResetInterface
+final class AdminPasskeyChecker implements AdminPasskeyCheckerInterface, ResetInterface
 {
     /** @var array<int, true>|null */
     private ?array $adminUserIdsWithPasskey = null;
 
+    /** @param AdminPasskeyRepositoryInterface<AdminPasskeyInterface> $adminPasskeyRepository */
     public function __construct(
-        private readonly AdminPasskeyRepository $adminPasskeyRepository,
+        private readonly AdminPasskeyRepositoryInterface $adminPasskeyRepository,
     ) {
     }
 
