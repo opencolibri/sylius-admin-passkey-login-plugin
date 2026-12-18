@@ -8,9 +8,10 @@ use OpenColibri\SyliusAdminPasskeyLoginPlugin\Checker\AdminPasskeyChecker;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Checker\AdminPasskeyCheckerInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Controller\DeletePasskeyAction;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Controller\RenamePasskeyAction;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Factory\AdminPasskeyFactoryInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Form\Type\PasskeyRenameType;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Grid\AdminUserGridMutator;
-use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyCredentialRecordRepository;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyUserEntityRepository;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyAuthenticationSuccessHandler;
@@ -31,17 +32,22 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(UserHandleGenerator::class, 'opencolibri_sylius_admin_passkey_login.security.user_handle_generator');
     $services->alias(UserHandleGeneratorInterface::class, 'opencolibri_sylius_admin_passkey_login.security.user_handle_generator');
 
-    $services->set(AdminPasskeyRepository::class)
+    // The repository and the factory are registered by Sylius as resource services
+    // (opencolibri_sylius_admin_passkey_login.repository.admin_passkey, ….factory.admin_passkey).
+    $services->alias(AdminPasskeyRepositoryInterface::class, 'opencolibri_sylius_admin_passkey_login.repository.admin_passkey');
+    $services->alias(AdminPasskeyFactoryInterface::class, 'opencolibri_sylius_admin_passkey_login.factory.admin_passkey');
+
+    $services->set('opencolibri_sylius_admin_passkey_login.repository.admin_passkey_credential_record', AdminPasskeyCredentialRecordRepository::class)
         ->args([
-            service('doctrine'),
+            service('opencolibri_sylius_admin_passkey_login.repository.admin_passkey'),
+            service('opencolibri_sylius_admin_passkey_login.factory.admin_passkey'),
+            service('opencolibri_sylius_admin_passkey_login.manager.admin_passkey'),
             service('security.helper'),
             service('opencolibri_sylius_admin_passkey_login.security.user_handle_generator'),
             service('clock'),
         ])
-        ->tag('doctrine.repository_service')
     ;
-    $services->alias('opencolibri_sylius_admin_passkey_login.repository.admin_passkey', AdminPasskeyRepository::class);
-    $services->alias(AdminPasskeyRepositoryInterface::class, 'opencolibri_sylius_admin_passkey_login.repository.admin_passkey');
+    $services->alias(AdminPasskeyCredentialRecordRepository::class, 'opencolibri_sylius_admin_passkey_login.repository.admin_passkey_credential_record');
 
     $services->set('opencolibri_sylius_admin_passkey_login.repository.admin_passkey_user_entity', AdminPasskeyUserEntityRepository::class)
         ->args([
@@ -56,7 +62,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set('opencolibri_sylius_admin_passkey_login.security.passkey_creation_success_handler', PasskeyCreationSuccessHandler::class)
         ->args([
             service('opencolibri_sylius_admin_passkey_login.repository.admin_passkey'),
-            service('doctrine.orm.entity_manager'),
+            service('opencolibri_sylius_admin_passkey_login.manager.admin_passkey'),
             service('security.helper'),
         ])
     ;
@@ -78,7 +84,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set('opencolibri_sylius_admin_passkey_login.controller.delete_passkey', DeletePasskeyAction::class)
         ->args([
             service('opencolibri_sylius_admin_passkey_login.repository.admin_passkey'),
-            service('doctrine.orm.entity_manager'),
+            service('opencolibri_sylius_admin_passkey_login.manager.admin_passkey'),
             service('security.helper'),
             service('security.csrf.token_manager'),
         ])
@@ -88,7 +94,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set('opencolibri_sylius_admin_passkey_login.controller.rename_passkey', RenamePasskeyAction::class)
         ->args([
             service('opencolibri_sylius_admin_passkey_login.repository.admin_passkey'),
-            service('doctrine.orm.entity_manager'),
+            service('opencolibri_sylius_admin_passkey_login.manager.admin_passkey'),
             service('security.helper'),
             service('form.factory'),
             service('router'),

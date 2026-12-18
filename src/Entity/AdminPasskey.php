@@ -6,13 +6,16 @@ namespace OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity;
 
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepository;
 use Sylius\Component\Core\Model\AdminUserInterface;
 use Symfony\Component\Uid\Uuid;
 use Webauthn\CredentialRecord;
 use Webauthn\TrustPath\TrustPath;
 
-#[ORM\Entity(repositoryClass: AdminPasskeyRepository::class)]
+/**
+ * Mapped superclass: Sylius maps it as an entity unless the application configures its own model
+ * (opencolibri_sylius_admin_passkey_login.resources.admin_passkey.classes.model) extending this class.
+ */
+#[ORM\MappedSuperclass]
 #[ORM\Table(name: 'opencolibri_admin_passkey')]
 #[ORM\Index(name: 'opencolibri_admin_passkey_user_handle_idx', columns: ['user_handle'])]
 class AdminPasskey implements AdminPasskeyInterface
@@ -22,66 +25,66 @@ class AdminPasskey implements AdminPasskeyInterface
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'IDENTITY')]
     #[ORM\Column(type: Types::INTEGER)]
-    private ?int $id = null;
+    protected ?int $id = null;
 
     #[ORM\ManyToOne(targetEntity: AdminUserInterface::class)]
     #[ORM\JoinColumn(name: 'admin_user_id', nullable: false, onDelete: 'CASCADE')]
-    private AdminUserInterface $adminUser;
+    protected AdminUserInterface $adminUser;
 
     #[ORM\Column(type: Types::STRING, length: 100, nullable: true)]
-    private ?string $name = null;
+    protected ?string $name = null;
 
     #[ORM\Column(name: 'credential_id_hash', type: Types::STRING, length: 64, unique: true)]
-    private string $credentialIdHash;
+    protected string $credentialIdHash;
 
     #[ORM\Column(name: 'public_key_credential_id', type: 'base64')]
-    private string $publicKeyCredentialId;
+    protected string $publicKeyCredentialId;
 
     #[ORM\Column(type: Types::STRING, length: 32)]
-    private string $type;
+    protected string $type;
 
     /** @var list<string> */
     #[ORM\Column(type: Types::JSON)]
-    private array $transports;
+    protected array $transports;
 
     #[ORM\Column(name: 'attestation_type', type: Types::STRING, length: 32)]
-    private string $attestationType;
+    protected string $attestationType;
 
     #[ORM\Column(name: 'trust_path', type: 'trust_path')]
-    private TrustPath $trustPath;
+    protected TrustPath $trustPath;
 
     #[ORM\Column(type: 'aaguid')]
-    private Uuid $aaguid;
+    protected Uuid $aaguid;
 
     #[ORM\Column(name: 'credential_public_key', type: 'base64')]
-    private string $credentialPublicKey;
+    protected string $credentialPublicKey;
 
     #[ORM\Column(name: 'user_handle', type: Types::STRING, length: 64)]
-    private string $userHandle;
+    protected string $userHandle;
 
     #[ORM\Column(type: Types::BIGINT)]
-    private int|string $counter;
+    protected int|string $counter;
 
     /** @var array<string, mixed>|null */
     #[ORM\Column(name: 'other_ui', type: Types::JSON, nullable: true)]
-    private ?array $otherUI;
+    protected ?array $otherUI;
 
     #[ORM\Column(name: 'backup_eligible', type: Types::BOOLEAN, nullable: true)]
-    private ?bool $backupEligible;
+    protected ?bool $backupEligible;
 
     #[ORM\Column(name: 'backup_status', type: Types::BOOLEAN, nullable: true)]
-    private ?bool $backupStatus;
+    protected ?bool $backupStatus;
 
     #[ORM\Column(name: 'uv_initialized', type: Types::BOOLEAN, nullable: true)]
-    private ?bool $uvInitialized;
+    protected ?bool $uvInitialized;
 
     #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
-    private \DateTimeImmutable $createdAt;
+    protected \DateTimeImmutable $createdAt;
 
     #[ORM\Column(name: 'last_used_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
-    private ?\DateTimeImmutable $lastUsedAt = null;
+    protected ?\DateTimeImmutable $lastUsedAt = null;
 
-    private function __construct(AdminUserInterface $adminUser, CredentialRecord $credentialRecord, \DateTimeImmutable $createdAt)
+    public function __construct(AdminUserInterface $adminUser, CredentialRecord $credentialRecord, \DateTimeImmutable $createdAt)
     {
         $this->adminUser = $adminUser;
         $this->createdAt = $createdAt;
@@ -95,14 +98,6 @@ class AdminPasskey implements AdminPasskeyInterface
         $this->credentialPublicKey = $credentialRecord->credentialPublicKey;
         $this->userHandle = $credentialRecord->userHandle;
         $this->updateFromCredentialRecord($credentialRecord);
-    }
-
-    public static function fromCredentialRecord(
-        AdminUserInterface $adminUser,
-        CredentialRecord $credentialRecord,
-        \DateTimeImmutable $createdAt,
-    ): self {
-        return new self($adminUser, $credentialRecord, $createdAt);
     }
 
     public static function hashCredentialId(string $publicKeyCredentialId): string
