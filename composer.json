@@ -9,7 +9,8 @@
         "test-application",
         "passkey",
         "webauthn",
-        "fido2"
+        "fido2",
+        "symfony-ux"
     ],
     "license": "MIT",
     "require": {

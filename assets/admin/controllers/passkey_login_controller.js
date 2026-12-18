@@ -15,9 +15,8 @@ export default class extends Controller {
     };
 
     connect() {
-        if (!isWebauthnSupported()) {
-            this.element.classList.add('d-none');
-        }
+        // The block is rendered hidden, so browsers without passkey support never see the button.
+        this.element.classList.toggle('d-none', !isWebauthnSupported());
     }
 
     async login(event) {

@@ -1,8 +1,9 @@
 {% set urls = opencolibri_admin_passkey_login_urls() %}
 
 {% if urls is not null %}
+    {# Hidden until the controller has checked that the browser supports passkeys. #}
     <div
-        class="mt-3"
+        class="mt-3 d-none"
         {{ stimulus_controller('opencolibri/admin-passkey-login', {
             optionsUrl: urls.options,
             resultUrl: urls.result,

@@ -111,7 +111,10 @@ Only the currently logged-in admin can manage their own passkeys.
     ```
 
 7. Register the Stimulus controllers of the plugin and rebuild the assets. With Symfony Flex, `composer require`
-   already added them to `package.json` and `assets/controllers.json`. Otherwise add the package to `package.json`:
+   already added them to `package.json` and `assets/controllers.json` (the plugin has the `symfony-ux` keyword).
+   Sylius-Standard merges `assets/controllers.json` into both the admin and the shop build, so the shop build gets two
+   lazy chunks it never loads. This is harmless; to avoid it, move the entry to `assets/admin/controllers.json`.
+   Without Flex, add the package to `package.json`:
 
     ```json
     {
@@ -379,12 +382,17 @@ The admin JavaScript consists of two lazy Stimulus controllers, declared in
 | `opencolibri--admin-passkey-login` | login button block | `button`, `error` | `login` |
 | `opencolibri--admin-passkey-management` | passkey section | `name`, `add`, `error` | `add`, `addOnEnter`, `delete` (params `url`, `csrfToken`, `confirm`) |
 
-URLs and messages are passed as values (`optionsUrl`, `resultUrl`, `message…`). To change the behavior, disable a
-controller in your `controllers.json` (`"enabled": false`) and register your own controller under the same name, for
-example one extending the plugin's controller:
+URLs and messages are passed as values (`optionsUrl`, `resultUrl`, `message…`). The login block is hidden until the
+controller has checked that the browser supports passkeys.
+
+To change the behavior, disable a controller in your `controllers.json` (`"enabled": false`) and register your own
+controller under the same name, for example one extending the plugin's controller. The `require.context()` of
+`assets/admin/bootstrap.js` derives the name from the path: the `opencolibri/` subfolder gives the `opencolibri--` prefix,
+and underscores become dashes.
 
 ```js
-// assets/admin/controllers/passkey_management_controller.js, registered as "opencolibri--admin-passkey-management"
+// assets/admin/controllers/opencolibri/admin_passkey_management_controller.js,
+// registered as "opencolibri--admin-passkey-management"
 import PasskeyManagementController from '@opencolibri/sylius-admin-passkey-login-plugin/admin/controllers/passkey_management_controller';
 
 export default class extends PasskeyManagementController {
