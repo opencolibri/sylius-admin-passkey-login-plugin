@@ -305,6 +305,35 @@ The WebAuthn bundle does not use the Doctrine repository directly but
 `opencolibri_sylius_admin_passkey_login.repository.admin_passkey_credential_record`, which converts between
 passkeys and WebAuthn credential records.
 
+### Events
+
+The plugin dispatches these events (namespace `OpenColibri\SyliusAdminPasskeyLoginPlugin\Event`), e.g. for an audit log
+or a "new passkey added to your account" e-mail:
+
+| Event | When |
+|---|---|
+| `PasskeyAddedEvent` | after an admin registered a passkey and named it |
+| `PasskeyRenamedEvent` | after a passkey was renamed (`getPreviousName()`) |
+| `PasskeyDeletedEvent` | after a passkey was deleted (`getPasskeyId()`: Doctrine resets the id of the removed passkey) |
+| `PasskeyLoginEvent` | after an admin signed in with a passkey on the plugin's firewall |
+
+Every event extends `AdminPasskeyEvent` and provides `getPasskey()`, `getAdminUser()` (the owner of the passkey) and
+`getRequest()`.
+
+```php
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Event\PasskeyAddedEvent;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+#[AsEventListener]
+final class NotifyAboutNewPasskey
+{
+    public function __invoke(PasskeyAddedEvent $event): void
+    {
+        // e.g. send an e-mail to $event->getAdminUser()->getEmail()
+    }
+}
+```
+
 ### Who can manage passkeys
 
 The voter `Security\Voter\AdminPasskeyVoter` grants the attribute `OPENCOLIBRI_ADMIN_PASSKEY_MANAGE`

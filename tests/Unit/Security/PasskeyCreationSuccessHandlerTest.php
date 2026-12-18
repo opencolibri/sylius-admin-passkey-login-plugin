@@ -7,7 +7,9 @@ namespace Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Unit\Security;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Event\PasskeyAddedEvent;
 use Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Unit\AuthorizationCheckerTrait;
+use Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Unit\EventDispatcherTrait;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskey;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyCreationSuccessHandler;
@@ -21,6 +23,7 @@ use Webauthn\TrustPath\EmptyTrustPath;
 final class PasskeyCreationSuccessHandlerTest extends TestCase
 {
     use AuthorizationCheckerTrait;
+    use EventDispatcherTrait;
 
     private const CREDENTIAL_ID = "\x01\x02\xfa\xfb credential";
 
@@ -36,6 +39,9 @@ final class PasskeyCreationSuccessHandlerTest extends TestCase
 
         self::assertSame(201, $response->getStatusCode());
         self::assertSame($expected, $passkey->getName());
+        self::assertCount(1, $this->dispatchedEvents);
+        self::assertInstanceOf(PasskeyAddedEvent::class, $this->dispatchedEvents[0]);
+        self::assertSame($passkey, $this->dispatchedEvents[0]->getPasskey());
     }
 
     /** @return iterable<string, array{mixed, ?string}> */
@@ -57,6 +63,7 @@ final class PasskeyCreationSuccessHandlerTest extends TestCase
         ;
 
         self::assertNull($passkey->getName());
+        self::assertSame([], $this->dispatchedEvents);
     }
 
     public function testItIgnoresAMissingId(): void
@@ -82,7 +89,7 @@ final class PasskeyCreationSuccessHandlerTest extends TestCase
 
         $authorizationChecker = $this->createAuthorizationChecker($loggedInUser);
 
-        return new PasskeyCreationSuccessHandler($repository, $entityManager, $authorizationChecker);
+        return new PasskeyCreationSuccessHandler($repository, $entityManager, $authorizationChecker, $this->createEventDispatcher());
     }
 
     /** @param array<string, mixed> $data */

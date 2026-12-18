@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\DependencyInjection\Configuration;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskey;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskeyInterface;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Event\PasskeyRenamedEvent;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Form\Type\PasskeyRenameType;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\Voter\AdminPasskeyVoter;
@@ -19,6 +20,7 @@ use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Twig\Environment;
 
 final class RenamePasskeyAction
@@ -31,6 +33,7 @@ final class RenamePasskeyAction
         private readonly FormFactoryInterface $formFactory,
         private readonly UrlGeneratorInterface $generator,
         private readonly Environment $twig,
+        private readonly EventDispatcherInterface $eventDispatcher,
         private readonly string $adminUserUpdateRoute = Configuration::DEFAULT_ADMIN_USER_UPDATE_ROUTE,
     ) {
     }
@@ -46,8 +49,11 @@ final class RenamePasskeyAction
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $previousName = $passkey->getName();
             $passkey->setName(AdminPasskey::normalizeName($form->get('name')->getData()));
             $this->entityManager->flush();
+
+            $this->eventDispatcher->dispatch(new PasskeyRenamedEvent($passkey, $request, $previousName));
 
             $session = $request->hasSession() ? $request->getSession() : null;
             if ($session instanceof FlashBagAwareSessionInterface) {

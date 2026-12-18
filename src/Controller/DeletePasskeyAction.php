@@ -6,6 +6,7 @@ namespace OpenColibri\SyliusAdminPasskeyLoginPlugin\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskeyInterface;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Event\PasskeyDeletedEvent;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\Voter\AdminPasskeyVoter;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -16,6 +17,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 final class DeletePasskeyAction
 {
@@ -27,6 +29,7 @@ final class DeletePasskeyAction
         private readonly EntityManagerInterface $entityManager,
         private readonly AuthorizationCheckerInterface $authorizationChecker,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
+        private readonly EventDispatcherInterface $eventDispatcher,
     ) {
     }
 
@@ -44,6 +47,8 @@ final class DeletePasskeyAction
 
         $this->entityManager->remove($passkey);
         $this->entityManager->flush();
+
+        $this->eventDispatcher->dispatch(new PasskeyDeletedEvent($passkey, $request, $id));
 
         $session = $request->hasSession() ? $request->getSession() : null;
         if ($session instanceof FlashBagAwareSessionInterface) {

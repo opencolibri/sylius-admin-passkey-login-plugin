@@ -7,7 +7,9 @@ namespace Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Unit\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Event\PasskeyRenamedEvent;
 use Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Unit\AuthorizationCheckerTrait;
+use Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Unit\EventDispatcherTrait;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Controller\RenamePasskeyAction;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskey;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
@@ -34,6 +36,7 @@ use Webauthn\TrustPath\EmptyTrustPath;
 final class RenamePasskeyActionTest extends TestCase
 {
     use AuthorizationCheckerTrait;
+    use EventDispatcherTrait;
 
     private const VALID_TOKEN = 'valid-token';
 
@@ -79,6 +82,11 @@ final class RenamePasskeyActionTest extends TestCase
         self::assertSame('/admin/users/1/edit', $response->getTargetUrl());
         self::assertSame('MacBook', $passkey->getName());
         self::assertSame(['opencolibri_sylius_admin_passkey_login.passkey_renamed'], $session->getFlashBag()->get('success'));
+
+        self::assertCount(1, $this->dispatchedEvents);
+        self::assertInstanceOf(PasskeyRenamedEvent::class, $this->dispatchedEvents[0]);
+        self::assertSame($passkey, $this->dispatchedEvents[0]->getPasskey());
+        self::assertNull($this->dispatchedEvents[0]->getPreviousName());
     }
 
     public function testItResetsAnEmptyNameToNull(): void
@@ -102,6 +110,7 @@ final class RenamePasskeyActionTest extends TestCase
 
         self::assertSame(422, $response->getStatusCode());
         self::assertNull($passkey->getName());
+        self::assertSame([], $this->dispatchedEvents);
     }
 
     public function testItAnswersAPasskeyOfAnotherAdminWithNotFound(): void
@@ -197,7 +206,7 @@ final class RenamePasskeyActionTest extends TestCase
             return $template;
         });
 
-        return new RenamePasskeyAction($repository, $this->entityManager, $authorizationChecker, $formFactory, $urlGenerator, $twig, $adminUserUpdateRoute);
+        return new RenamePasskeyAction($repository, $this->entityManager, $authorizationChecker, $formFactory, $urlGenerator, $twig, $this->createEventDispatcher(), $adminUserUpdateRoute);
     }
 
     private function createPostRequest(string $csrfToken, string $name): Request
