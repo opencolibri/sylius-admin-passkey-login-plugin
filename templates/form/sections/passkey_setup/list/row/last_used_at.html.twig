@@ -1,0 +1,5 @@
+{% set last_used_at = hookable_metadata.context.passkey.lastUsedAt %}
+
+<td class="text-secondary text-nowrap">
+    {{ last_used_at is not null ? last_used_at|date('d-m-Y H:i') : 'opencolibri_sylius_admin_passkey_login.ui.never_used'|trans }}
+</td>

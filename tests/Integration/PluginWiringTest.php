@@ -224,6 +224,35 @@ final class PluginWiringTest extends KernelTestCase
         self::assertTrue($twig->getLoader()->exists($template), sprintf('The template "%s" does not exist.', $template));
     }
 
+    /** @return iterable<string, array{string, list<string>}> */
+    public static function providePasskeySectionHooks(): iterable
+    {
+        $prefix = 'sylius_admin.admin_user.update.content.form.sections.passkey_setup';
+
+        yield 'section' => [$prefix, ['intro', 'list', 'add_form']];
+        yield 'list header' => [$prefix . '.list.header', ['name', 'created_at', 'last_used_at', 'actions']];
+        yield 'list row' => [$prefix . '.list.row', ['name', 'created_at', 'last_used_at', 'actions']];
+        yield 'row actions' => [$prefix . '.list.row.actions', ['rename', 'delete']];
+    }
+
+    /** @param list<string> $expectedNames */
+    #[DataProvider('providePasskeySectionHooks')]
+    public function testThePartsOfThePasskeySectionAreHookables(string $hook, array $expectedNames): void
+    {
+        /** @var HookablesRegistry $registry */
+        $registry = self::getContainer()->get('sylius_twig_hooks.registry.hookables');
+        /** @var Environment $twig */
+        $twig = self::getContainer()->get('twig');
+
+        $hookables = $registry->getEnabledFor($hook);
+
+        self::assertSame($expectedNames, array_map(static fn (AbstractHookable $hookable): string => $hookable->name, $hookables));
+        foreach ($hookables as $hookable) {
+            self::assertInstanceOf(HookableTemplate::class, $hookable);
+            self::assertTrue($twig->getLoader()->exists($hookable->template), sprintf('The template "%s" does not exist.', $hookable->template));
+        }
+    }
+
     public function testThePasskeySectionComesAfterThePersonalInformation(): void
     {
         /** @var HookablesRegistry $registry */

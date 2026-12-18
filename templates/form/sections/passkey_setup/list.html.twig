@@ -1,0 +1,20 @@
+{% set passkeys = hookable_metadata.context.passkeys %}
+
+{% if passkeys is not empty %}
+    <div class="table-responsive mb-3">
+        <table class="table table-vcenter">
+            <thead>
+                <tr>
+                    {% hook 'list.header' %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for passkey in passkeys %}
+                    <tr>
+                        {% hook 'list.row' with {passkey: passkey} %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}

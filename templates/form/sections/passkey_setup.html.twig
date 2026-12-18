@@ -16,7 +16,6 @@
                 {{ 'opencolibri_sylius_admin_passkey_login.ui.only_own_account'|trans }}
             </p>
         {% else %}
-            {% set passkeys = opencolibri_admin_passkeys(resource) %}
             {% set registration_urls = opencolibri_admin_passkey_registration_urls() %}
 
             <div
@@ -28,83 +27,12 @@
                 data-message-already-registered="{{ 'opencolibri_sylius_admin_passkey_login.ui.error_already_registered'|trans }}"
                 data-message-generic="{{ 'opencolibri_sylius_admin_passkey_login.ui.error_generic'|trans }}"
             >
-                <p class="text-secondary">
-                    {{ 'opencolibri_sylius_admin_passkey_login.ui.intro'|trans }}
-                </p>
+                {% hook 'passkey_setup' with {
+                    passkeys: opencolibri_admin_passkeys(resource),
+                    is_own_account: is_own_account,
+                } %}
 
-                {% if passkeys is not empty %}
-                    <div class="table-responsive mb-3">
-                        <table class="table table-vcenter">
-                            <thead>
-                                <tr>
-                                    <th>{{ 'sylius.ui.name'|trans }}</th>
-                                    <th>{{ 'opencolibri_sylius_admin_passkey_login.ui.created_at'|trans }}</th>
-                                    <th>{{ 'opencolibri_sylius_admin_passkey_login.ui.last_used_at'|trans }}</th>
-                                    <th class="w-1"><span class="visually-hidden">{{ 'sylius.ui.actions'|trans }}</span></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for passkey in passkeys %}
-                                    <tr>
-                                        <td class="fw-bold">
-                                            {{ passkey.name ?? 'opencolibri_sylius_admin_passkey_login.ui.unnamed_passkey'|trans }}
-                                        </td>
-                                        <td class="text-secondary text-nowrap">
-                                            {{ passkey.createdAt|date('d-m-Y H:i') }}
-                                        </td>
-                                        <td class="text-secondary text-nowrap">
-                                            {{ passkey.lastUsedAt is not null ? passkey.lastUsedAt|date('d-m-Y H:i') : 'opencolibri_sylius_admin_passkey_login.ui.never_used'|trans }}
-                                        </td>
-                                        <td>
-                                            <div class="btn-list flex-nowrap justify-content-end">
-                                                <a
-                                                    href="{{ path('opencolibri_sylius_admin_passkey_login_admin_passkey_rename', {id: passkey.id}) }}"
-                                                    class="btn btn-ghost-primary btn-sm"
-                                                >
-                                                    {{ ux_icon('tabler:pencil', {class: 'icon'}) }}
-                                                    {{ 'opencolibri_sylius_admin_passkey_login.ui.rename'|trans }}
-                                                </a>
-                                                <button
-                                                    type="button"
-                                                    class="btn btn-ghost-danger btn-sm"
-                                                    data-opencolibri-admin-passkey-delete
-                                                    data-url="{{ path('opencolibri_sylius_admin_passkey_login_admin_passkey_delete', {id: passkey.id}) }}"
-                                                    data-csrf-token="{{ csrf_token('opencolibri_admin_passkey_delete_' ~ passkey.id) }}"
-                                                    data-confirm="{{ 'opencolibri_sylius_admin_passkey_login.ui.delete_confirm'|trans({'%name%': passkey.name ?? 'opencolibri_sylius_admin_passkey_login.ui.unnamed_passkey'|trans}) }}"
-                                                >
-                                                    {{ ux_icon('tabler:trash', {class: 'icon'}) }}
-                                                    {{ 'opencolibri_sylius_admin_passkey_login.ui.delete'|trans }}
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                {% endif %}
-
-                {% if is_own_account %}
-                    <div class="input-group">
-                        <input
-                            type="text"
-                            class="form-control"
-                            maxlength="100"
-                            placeholder="{{ 'opencolibri_sylius_admin_passkey_login.ui.name_placeholder'|trans }}"
-                            aria-label="{{ 'opencolibri_sylius_admin_passkey_login.ui.name_placeholder'|trans }}"
-                            data-opencolibri-admin-passkey-name
-                        >
-                        <button type="button" class="btn btn-primary" data-opencolibri-admin-passkey-add>
-                            {{ ux_icon('tabler:plus', {class: 'icon'}) }}
-                            {{ 'opencolibri_sylius_admin_passkey_login.ui.add_passkey'|trans }}
-                        </button>
-                    </div>
-                {% else %}
-                    <p class="text-secondary mb-0">
-                        {{ 'opencolibri_sylius_admin_passkey_login.ui.add_only_own_account'|trans }}
-                    </p>
-                {% endif %}
-
+                {# Not a hookable: the JavaScript shows its errors here, so the element must always exist. #}
                 <div class="alert alert-danger mt-3 mb-0 d-none" role="alert" data-opencolibri-admin-passkey-error></div>
             </div>
         {% endif %}

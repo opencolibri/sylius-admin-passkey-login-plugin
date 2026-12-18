@@ -27,7 +27,7 @@ async function addPasskey(container, button) {
         const optionsJson = await postJson(container.dataset.optionsUrl, {});
         const publicKey = PublicKeyCredential.parseCreationOptionsFromJSON(optionsJson);
         const credential = await navigator.credentials.create({ publicKey });
-        await postJson(container.dataset.resultUrl, { ...credential.toJSON(), name: nameInput.value });
+        await postJson(container.dataset.resultUrl, { ...credential.toJSON(), name: nameInput?.value ?? '' });
 
         window.location.reload();
     } catch (error) {
@@ -89,7 +89,7 @@ document.addEventListener('keydown', (event) => {
     }
 
     event.preventDefault();
-    event.target.closest(CONTAINER).querySelector('[data-opencolibri-admin-passkey-add]').click();
+    event.target.closest(CONTAINER).querySelector('[data-opencolibri-admin-passkey-add]')?.click();
 });
 
 document.addEventListener('DOMContentLoaded', () => {

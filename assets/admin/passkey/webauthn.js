@@ -25,6 +25,10 @@ export async function postJson(url, data) {
 }
 
 export function showError(element, message) {
+    if (element === null) {
+        return;
+    }
+
     element.textContent = message;
     element.classList.toggle('d-none', message === '');
 }

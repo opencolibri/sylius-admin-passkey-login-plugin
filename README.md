@@ -305,6 +305,48 @@ The WebAuthn bundle does not use the Doctrine repository directly but
 `opencolibri_sylius_admin_passkey_login.repository.admin_passkey_credential_record`, which converts between
 passkeys and WebAuthn credential records.
 
+### Customizing the passkey section
+
+The passkey section of the admin user page is the hookable `passkey_setup` in
+`sylius_admin.admin_user.update.content.form.sections#right`. Its parts are Twig hooks, so single parts can be
+replaced, disabled or extended without overriding the whole template (`P` stands for
+`sylius_admin.admin_user.update.content.form.sections.passkey_setup`):
+
+| Hook | Hookables (priority) | Context |
+|---|---|---|
+| `P` | `intro` (300), `list` (200), `add_form` (100) | `resource`, `passkeys`, `is_own_account` |
+| `P.list.header` | `name` (300), `created_at` (200), `last_used_at` (100), `actions` (0) | |
+| `P.list.row` | `name` (300), `created_at` (200), `last_used_at` (100), `actions` (0) | `passkey` |
+| `P.list.row.actions` | `rename` (100), `delete` (0) | `passkey` |
+
+The card around the section (title "Passkeys", the notice for other admins) and the error message element stay in
+`form/sections/passkey_setup.html.twig` on purpose: they are the frame and the JavaScript plumbing of the section, not
+parts to rearrange. To change them, override that template.
+
+The JavaScript finds its elements through data attributes. A replacement of a hookable has to keep them:
+
+| Hookable | Required attributes |
+|---|---|
+| `add_form` | `data-opencolibri-admin-passkey-name` on the name input, `data-opencolibri-admin-passkey-add` on the add button |
+| `P.list.row.actions` `delete` | `data-opencolibri-admin-passkey-delete` on the button, with `data-url`, `data-csrf-token` and `data-confirm` |
+
+Disabling `add_form` or `delete` simply removes the action. Without the name input, new passkeys stay unnamed.
+
+For example, an additional column:
+
+```yaml
+sylius_twig_hooks:
+    hooks:
+        'sylius_admin.admin_user.update.content.form.sections.passkey_setup.list.header':
+            device:
+                template: 'admin/passkey/header/device.html.twig' # <th>…</th>
+                priority: 150
+        'sylius_admin.admin_user.update.content.form.sections.passkey_setup.list.row':
+            device:
+                template: 'admin/passkey/row/device.html.twig' # <td>{{ hookable_metadata.context.passkey… }}</td>
+                priority: 150
+```
+
 ### Events
 
 The plugin dispatches these events (namespace `OpenColibri\SyliusAdminPasskeyLoginPlugin\Event`), e.g. for an audit log
@@ -449,7 +491,10 @@ Some names do not follow either rule:
 - Data attributes that only carry a value for an element that already has a prefixed attribute are not prefixed and are
   read through `dataset`, e.g. `data-options-url`, `data-message-cancelled`, `data-csrf-token`.
 - Hookables that the plugin adds to hooks of Sylius are named after what they render, without prefix
-  (`passkey_login`, `passkey_setup`), like the hookables of Sylius itself.
+  (`passkey_login`, `passkey_setup`), like the hookables of Sylius itself. Hooks rendered inside such a hookable use
+  relative names, so they are nested under the Sylius hook
+  (`sylius_admin.admin_user.update.content.form.sections.passkey_setup.list.row`). The long prefix is used for the
+  hooks of the plugin's own pages.
 - Names derived by Symfony from the class names use the `OpenColibri` spelling: the PHP namespace
   `OpenColibri\SyliusAdminPasskeyLoginPlugin` and the Twig namespace `@OpenColibriSyliusAdminPasskeyLoginPlugin`.
   Do not use these spellings for new identifiers. The extension alias would be derived as
