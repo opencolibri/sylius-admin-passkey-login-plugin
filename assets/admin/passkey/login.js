@@ -1,9 +1,9 @@
 import { isCancellation, isWebauthnSupported, postJson, showError } from './webauthn';
 
-const CONTAINER = '[data-opencolibri-passkey-login]';
+const CONTAINER = '[data-opencolibri-admin-passkey-login]';
 
 async function loginWithPasskey(container, button) {
-    const error = container.querySelector('[data-opencolibri-passkey-login-error]');
+    const error = container.querySelector('[data-opencolibri-admin-passkey-login-error]');
 
     button.disabled = true;
     showError(error, '');
@@ -22,7 +22,7 @@ async function loginWithPasskey(container, button) {
 }
 
 document.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-opencolibri-passkey-login-button]');
+    const button = event.target.closest('[data-opencolibri-admin-passkey-login-button]');
     if (button === null) {
         return;
     }

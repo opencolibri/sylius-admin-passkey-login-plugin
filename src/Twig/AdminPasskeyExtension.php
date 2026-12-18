@@ -27,7 +27,7 @@ final class AdminPasskeyExtension extends AbstractExtension
     {
         return [
             new TwigFunction('opencolibri_admin_passkeys', $this->getPasskeys(...)),
-            new TwigFunction('opencolibri_admin_has_passkey', $this->adminPasskeyChecker->hasPasskey(...)),
+            new TwigFunction('opencolibri_admin_passkey_exists', $this->adminPasskeyChecker->hasPasskey(...)),
             new TwigFunction('opencolibri_admin_passkey_login_urls', $this->getLoginUrls(...)),
         ];
     }

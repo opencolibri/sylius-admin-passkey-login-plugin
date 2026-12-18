@@ -1,9 +1,9 @@
 import { isCancellation, isWebauthnSupported, postJson, showError } from './webauthn';
 
-const CONTAINER = '[data-opencolibri-passkey]';
+const CONTAINER = '[data-opencolibri-admin-passkey]';
 
 function errorElement(container) {
-    return container.querySelector('[data-opencolibri-passkey-error]');
+    return container.querySelector('[data-opencolibri-admin-passkey-error]');
 }
 
 function errorMessageFor(container, error) {
@@ -18,7 +18,7 @@ function errorMessageFor(container, error) {
 }
 
 async function addPasskey(container, button) {
-    const nameInput = container.querySelector('[data-opencolibri-passkey-name]');
+    const nameInput = container.querySelector('[data-opencolibri-admin-passkey-name]');
 
     button.disabled = true;
     showError(errorElement(container), '');
@@ -66,8 +66,8 @@ async function deletePasskey(container, button) {
 }
 
 document.addEventListener('click', (event) => {
-    const addButton = event.target.closest('[data-opencolibri-passkey-add]');
-    const deleteButton = event.target.closest('[data-opencolibri-passkey-delete]');
+    const addButton = event.target.closest('[data-opencolibri-admin-passkey-add]');
+    const deleteButton = event.target.closest('[data-opencolibri-admin-passkey-delete]');
     const container = event.target.closest(CONTAINER);
 
     if (container === null || (addButton === null && deleteButton === null)) {
@@ -84,12 +84,12 @@ document.addEventListener('click', (event) => {
 });
 
 document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' || !event.target.matches(`${CONTAINER} [data-opencolibri-passkey-name]`)) {
+    if (event.key !== 'Enter' || !event.target.matches(`${CONTAINER} [data-opencolibri-admin-passkey-name]`)) {
         return;
     }
 
     event.preventDefault();
-    event.target.closest(CONTAINER).querySelector('[data-opencolibri-passkey-add]').click();
+    event.target.closest(CONTAINER).querySelector('[data-opencolibri-admin-passkey-add]').click();
 });
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     document.querySelectorAll(CONTAINER).forEach((container) => {
-        container.querySelector('[data-opencolibri-passkey-add]').disabled = true;
+        container.querySelector('[data-opencolibri-admin-passkey-add]').disabled = true;
         showError(errorElement(container), container.dataset.messageUnsupported);
     });
 });

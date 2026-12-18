@@ -187,6 +187,49 @@ vendor/bin/phpstan analyse
 vendor/bin/ecs check
 ```
 
+### Naming conventions
+
+The plugin uses two prefixes. Which one applies depends on what the identifier names.
+
+**Long prefix `opencolibri_sylius_admin_passkey_login`**: the name of the plugin. Used for the parts of the plugin
+that live in the shared registries of Symfony and Sylius, where every bundle adds entries and the name has to say
+which bundle owns them:
+
+| What | Pattern | Example |
+|---|---|---|
+| Service IDs | `<prefix>.<type>.<name>` | `opencolibri_sylius_admin_passkey_login.security.passkey_authentication_success_handler` |
+| Route names | `<prefix>_<section>_<resource>_<action>` | `opencolibri_sylius_admin_passkey_login_admin_passkey_delete` |
+| Route imports | `<prefix>_<section>` | `opencolibri_sylius_admin_passkey_login_admin` |
+| Translation keys | `<prefix>.ui.*` (`messages`), `<prefix>.*` (`flashes`) | `opencolibri_sylius_admin_passkey_login.ui.add_passkey` |
+| Twig hooks | `<prefix>.<section>.<resource>.<action>.…` | `opencolibri_sylius_admin_passkey_login.admin.passkey.rename.content.header` |
+
+**Short prefix `opencolibri_admin_passkey`**: the name of the resource the plugin adds, an admin's passkey. Used for
+identifiers that name this resource or something derived from it:
+
+| What | Example |
+|---|---|
+| Database table and indexes | `opencolibri_admin_passkey`, `opencolibri_admin_passkey_user_handle_idx` |
+| WebAuthn profile (also used in the WebAuthn route names) | `opencolibri_admin_passkey` |
+| CSRF token IDs | `opencolibri_admin_passkey_delete_<id>` |
+| Form block prefixes | `opencolibri_admin_passkey_rename` |
+| Twig functions | `opencolibri_admin_passkeys()`, `opencolibri_admin_passkey_exists()`, `opencolibri_admin_passkey_login_urls()` |
+| HTML data attributes for the JavaScript (kebab-case) | `data-opencolibri-admin-passkey`, `data-opencolibri-admin-passkey-add` |
+
+When in doubt: does the identifier name a part of the plugin (a service, a route, a message, a hook)? Then use the long
+prefix. Does it name the admin passkey or something derived from it (a table, a profile, a token, a form, a template
+function, an HTML attribute)? Then use the short prefix.
+
+Some names do not follow either rule:
+
+- Data attributes that only carry a value for an element that already has a prefixed attribute are not prefixed and are
+  read through `dataset`, e.g. `data-options-url`, `data-message-cancelled`, `data-csrf-token`.
+- Hookables that the plugin adds to hooks of Sylius are named after what they render, without prefix
+  (`passkey_login`, `passkey_setup`), like the hookables of Sylius itself.
+- Names derived by Symfony from the class names use the `OpenColibri` spelling: the PHP namespace
+  `OpenColibri\SyliusAdminPasskeyLoginPlugin`, the Twig namespace `@OpenColibriSyliusAdminPasskeyLoginPlugin`
+  and the extension alias `open_colibri_sylius_admin_passkey_login` (with an underscore between `open` and `colibri`).
+  Do not use these spellings for new identifiers.
+
 ## License
 
 The SyliusAdminPasskeyLogin Plugin is released under the MIT License. For more information see the license file: [LICENSE](LICENSE).
