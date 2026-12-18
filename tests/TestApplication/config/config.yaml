@@ -17,3 +17,8 @@ doctrine:
                         type: attribute
                         dir: '%kernel.project_dir%/../../../tests/TestApplication/src/Entity'
                         prefix: Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin
+
+# The functional tests render admin pages without built assets.
+when@test:
+    webpack_encore:
+        strict_mode: false
