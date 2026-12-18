@@ -31,7 +31,7 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set('opencolibri_sylius_admin_passkey_login.security.user_handle_generator', UserHandleGenerator::class)
         ->args([
-            param('kernel.secret'),
+            param('opencolibri_sylius_admin_passkey_login.user_handle_secret'),
         ])
     ;
     $services->alias(UserHandleGenerator::class, 'opencolibri_sylius_admin_passkey_login.security.user_handle_generator');

@@ -31,6 +31,7 @@ final class OpenColibriSyliusAdminPasskeyLoginExtension extends AbstractResource
 
         $container->setParameter(self::ALIAS . '.firewall', $config['firewall']);
         $container->setParameter(self::ALIAS . '.profile', $config['profile']);
+        $container->setParameter(self::ALIAS . '.user_handle_secret', $config['user_handle_secret']);
         $container->setParameter(self::ALIAS . '.routes.default_target', $config['routes']['default_target']);
         $container->setParameter(self::ALIAS . '.routes.admin_user_update', $config['routes']['admin_user_update']);
 
@@ -54,11 +55,11 @@ final class OpenColibriSyliusAdminPasskeyLoginExtension extends AbstractResource
     /**
      * @param array<array<mixed>> $configs
      *
-     * @return array{firewall: string, profile: string, routes: array{default_target: string, admin_user_update: string}, resources: array<string, array<string, mixed>>}
+     * @return array{firewall: string, profile: string, user_handle_secret: string, routes: array{default_target: string, admin_user_update: string}, resources: array<string, array<string, mixed>>}
      */
     private function processPluginConfiguration(array $configs): array
     {
-        /** @var array{firewall: string, profile: string, routes: array{default_target: string, admin_user_update: string}, resources: array<string, array<string, mixed>>} $config */
+        /** @var array{firewall: string, profile: string, user_handle_secret: string, routes: array{default_target: string, admin_user_update: string}, resources: array<string, array<string, mixed>>} $config */
         $config = $this->processConfiguration(new Configuration(), $configs);
 
         return $config;
