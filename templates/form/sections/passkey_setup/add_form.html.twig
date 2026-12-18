@@ -1,0 +1,20 @@
+{% if hookable_metadata.context.is_own_account %}
+    <div class="input-group">
+        <input
+            type="text"
+            class="form-control"
+            maxlength="100"
+            placeholder="{{ 'opencolibri_sylius_admin_passkey_login.ui.name_placeholder'|trans }}"
+            aria-label="{{ 'opencolibri_sylius_admin_passkey_login.ui.name_placeholder'|trans }}"
+            data-opencolibri-admin-passkey-name
+        >
+        <button type="button" class="btn btn-primary" data-opencolibri-admin-passkey-add>
+            {{ ux_icon('tabler:plus', {class: 'icon'}) }}
+            {{ 'opencolibri_sylius_admin_passkey_login.ui.add_passkey'|trans }}
+        </button>
+    </div>
+{% else %}
+    <p class="text-secondary mb-0">
+        {{ 'opencolibri_sylius_admin_passkey_login.ui.add_only_own_account'|trans }}
+    </p>
+{% endif %}

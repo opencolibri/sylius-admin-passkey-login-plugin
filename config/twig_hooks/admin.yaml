@@ -12,6 +12,57 @@ sylius_twig_hooks:
                 template: '@OpenColibriSyliusAdminPasskeyLoginPlugin/form/sections/passkey_setup.html.twig'
                 priority: -100
 
+        # Passkey section of the admin user update page
+        'sylius_admin.admin_user.update.content.form.sections.passkey_setup':
+            intro:
+                template: '@OpenColibriSyliusAdminPasskeyLoginPlugin/form/sections/passkey_setup/intro.html.twig'
+                priority: 300
+            list:
+                template: '@OpenColibriSyliusAdminPasskeyLoginPlugin/form/sections/passkey_setup/list.html.twig'
+                priority: 200
+            add_form:
+                template: '@OpenColibriSyliusAdminPasskeyLoginPlugin/form/sections/passkey_setup/add_form.html.twig'
+                priority: 100
+            error:
+                template: '@OpenColibriSyliusAdminPasskeyLoginPlugin/form/sections/passkey_setup/error.html.twig'
+                priority: 0
+
+        'sylius_admin.admin_user.update.content.form.sections.passkey_setup.list.header':
+            name:
+                template: '@OpenColibriSyliusAdminPasskeyLoginPlugin/form/sections/passkey_setup/list/header/name.html.twig'
+                priority: 300
+            created_at:
+                template: '@OpenColibriSyliusAdminPasskeyLoginPlugin/form/sections/passkey_setup/list/header/created_at.html.twig'
+                priority: 200
+            last_used_at:
+                template: '@OpenColibriSyliusAdminPasskeyLoginPlugin/form/sections/passkey_setup/list/header/last_used_at.html.twig'
+                priority: 100
+            actions:
+                template: '@OpenColibriSyliusAdminPasskeyLoginPlugin/form/sections/passkey_setup/list/header/actions.html.twig'
+                priority: 0
+
+        'sylius_admin.admin_user.update.content.form.sections.passkey_setup.list.row':
+            name:
+                template: '@OpenColibriSyliusAdminPasskeyLoginPlugin/form/sections/passkey_setup/list/row/name.html.twig'
+                priority: 300
+            created_at:
+                template: '@OpenColibriSyliusAdminPasskeyLoginPlugin/form/sections/passkey_setup/list/row/created_at.html.twig'
+                priority: 200
+            last_used_at:
+                template: '@OpenColibriSyliusAdminPasskeyLoginPlugin/form/sections/passkey_setup/list/row/last_used_at.html.twig'
+                priority: 100
+            actions:
+                template: '@OpenColibriSyliusAdminPasskeyLoginPlugin/form/sections/passkey_setup/list/row/actions.html.twig'
+                priority: 0
+
+        'sylius_admin.admin_user.update.content.form.sections.passkey_setup.list.row.actions':
+            rename:
+                template: '@OpenColibriSyliusAdminPasskeyLoginPlugin/form/sections/passkey_setup/list/row/actions/rename.html.twig'
+                priority: 100
+            delete:
+                template: '@OpenColibriSyliusAdminPasskeyLoginPlugin/form/sections/passkey_setup/list/row/actions/delete.html.twig'
+                priority: 0
+
         # Passkey rename page
         'opencolibri_sylius_admin_passkey_login.admin.passkey.rename.content.header':
             breadcrumbs:
