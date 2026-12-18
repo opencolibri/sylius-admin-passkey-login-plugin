@@ -112,7 +112,7 @@ final class DeletePasskeyActionTest extends TestCase
 
     private function createPasskey(AdminUserInterface $owner): AdminPasskey
     {
-        return AdminPasskey::fromCredentialRecord($owner, CredentialRecord::create(
+        return new AdminPasskey($owner, CredentialRecord::create(
             publicKeyCredentialId: 'credential-id',
             type: 'public-key',
             transports: [],

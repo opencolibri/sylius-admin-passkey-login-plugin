@@ -68,7 +68,7 @@ abstract class FunctionalTestCase extends WebTestCase
         /** @var UserHandleGeneratorInterface $userHandleGenerator */
         $userHandleGenerator = static::getContainer()->get(UserHandleGeneratorInterface::class);
 
-        $passkey = AdminPasskey::fromCredentialRecord(
+        $passkey = new AdminPasskey(
             $adminUser,
             CredentialRecord::create(
                 publicKeyCredentialId: random_bytes(32),

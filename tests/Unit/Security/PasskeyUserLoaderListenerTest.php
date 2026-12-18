@@ -121,7 +121,7 @@ final class PasskeyUserLoaderListenerTest extends TestCase
 
     private function createPasskey(AdminUserInterface $owner): AdminPasskey
     {
-        return AdminPasskey::fromCredentialRecord($owner, self::createCredentialRecord(), new \DateTimeImmutable());
+        return new AdminPasskey($owner, self::createCredentialRecord(), new \DateTimeImmutable());
     }
 
     private static function createCredentialRecord(): CredentialRecord

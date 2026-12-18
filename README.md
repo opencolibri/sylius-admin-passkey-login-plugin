@@ -167,6 +167,7 @@ decorated:
 | Interface | Service id |
 |---|---|
 | `Repository\AdminPasskeyRepositoryInterface` | `opencolibri_sylius_admin_passkey_login.repository.admin_passkey` |
+| `Factory\AdminPasskeyFactoryInterface` | `opencolibri_sylius_admin_passkey_login.factory.admin_passkey` |
 | `Checker\AdminPasskeyCheckerInterface` | `opencolibri_sylius_admin_passkey_login.checker.admin_passkey` |
 | `Security\UserHandleGeneratorInterface` | `opencolibri_sylius_admin_passkey_login.security.user_handle_generator` |
 
@@ -192,6 +193,52 @@ final class CustomAdminPasskeyChecker implements AdminPasskeyCheckerInterface
     }
 }
 ```
+
+### Extending the passkey model
+
+`AdminPasskey` is a Sylius resource (`opencolibri_sylius_admin_passkey_login.admin_passkey`), mapped as a
+mapped superclass. To add columns or relations, extend it in your application:
+
+```php
+namespace App\Entity;
+
+use Doctrine\ORM\Mapping as ORM;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskey as BaseAdminPasskey;
+
+#[ORM\Entity]
+#[ORM\Table(name: 'opencolibri_admin_passkey')]
+class AdminPasskey extends BaseAdminPasskey
+{
+    #[ORM\Column(type: 'string', length: 50, nullable: true)]
+    private ?string $deviceType = null;
+}
+```
+
+```yaml
+# config/packages/opencolibri_sylius_admin_passkey_login.yaml
+opencolibri_sylius_admin_passkey_login:
+    resources:
+        admin_passkey:
+            classes:
+                model: App\Entity\AdminPasskey
+```
+
+Then generate a migration (`bin/console doctrine:migrations:diff`). The table name has to be repeated on the
+entity. The factory creates passkeys with `new $model($adminUser, $credentialRecord, $createdAt)`, so a constructor
+of your model must keep these arguments.
+
+The `repository` and `factory` classes can be replaced the same way. A repository has to implement
+`Repository\AdminPasskeyRepositoryInterface` (the default one extends Sylius' `EntityRepository`), a factory
+`Factory\AdminPasskeyFactoryInterface`. The factory does not implement Sylius' `FactoryInterface`: a passkey needs
+its owner and its credential record, so there is no `createNew()`, and generic Sylius code expecting a
+`FactoryInterface` from `….factory.admin_passkey` will not work with it. The resource services are
+`opencolibri_sylius_admin_passkey_login.repository.admin_passkey`, `….factory.admin_passkey` and
+`….manager.admin_passkey`; the model class is available as the parameter
+`opencolibri_sylius_admin_passkey_login.model.admin_passkey.class`.
+
+The WebAuthn bundle does not use the Doctrine repository directly but
+`opencolibri_sylius_admin_passkey_login.repository.admin_passkey_credential_record`, which converts between
+passkeys and WebAuthn credential records.
 
 ## Security notes
 
@@ -241,6 +288,7 @@ which bundle owns them:
 |---|---|---|
 | Extension alias (configuration root) | `<prefix>` | `opencolibri_sylius_admin_passkey_login:` |
 | Service IDs | `<prefix>.<type>.<name>` | `opencolibri_sylius_admin_passkey_login.security.passkey_authentication_success_handler` |
+| Sylius resources | `<prefix>.<resource>` | `opencolibri_sylius_admin_passkey_login.admin_passkey` |
 | Route names | `<prefix>_<section>_<resource>_<action>` | `opencolibri_sylius_admin_passkey_login_admin_passkey_delete` |
 | Route imports | `<prefix>_<section>` | `opencolibri_sylius_admin_passkey_login_admin` |
 | Translation keys | `<prefix>.ui.*` (`messages`), `<prefix>.*` (`flashes`) | `opencolibri_sylius_admin_passkey_login.ui.add_passkey` |

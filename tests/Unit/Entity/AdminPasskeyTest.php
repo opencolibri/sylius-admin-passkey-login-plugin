@@ -19,7 +19,7 @@ final class AdminPasskeyTest extends TestCase
         $adminUser = new AdminUser();
         $createdAt = new \DateTimeImmutable('2026-11-20 10:00:00');
 
-        $passkey = AdminPasskey::fromCredentialRecord($adminUser, $record, $createdAt);
+        $passkey = new AdminPasskey($adminUser, $record, $createdAt);
 
         self::assertSame($adminUser, $passkey->getAdminUser());
         self::assertSame($createdAt, $passkey->getCreatedAt());
@@ -30,7 +30,7 @@ final class AdminPasskeyTest extends TestCase
 
     public function testItUpdatesCounterAndMarksUsageAfterLogin(): void
     {
-        $passkey = AdminPasskey::fromCredentialRecord(new AdminUser(), $this->createCredentialRecord(counter: 5), new \DateTimeImmutable());
+        $passkey = new AdminPasskey(new AdminUser(), $this->createCredentialRecord(counter: 5), new \DateTimeImmutable());
         $lastUsedAt = new \DateTimeImmutable('2026-11-21 08:00:00');
 
         $passkey->updateFromCredentialRecord($this->createCredentialRecord(counter: 6, backupStatus: true));

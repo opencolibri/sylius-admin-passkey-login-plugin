@@ -6,13 +6,18 @@ namespace OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity;
 
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepository;
 use Sylius\Component\Core\Model\AdminUserInterface;
 use Symfony\Component\Uid\Uuid;
 use Webauthn\CredentialRecord;
 use Webauthn\TrustPath\TrustPath;
 
-#[ORM\Entity(repositoryClass: AdminPasskeyRepository::class)]
+/**
+ * Mapped superclass: Sylius maps it as an entity unless the application configures its own model
+ * (opencolibri_sylius_admin_passkey_login.resources.admin_passkey.classes.model) extending this class.
+ *
+ * The mapped properties stay private: Doctrine ORM 2 ignores non-private properties of a mapped superclass.
+ */
+#[ORM\MappedSuperclass]
 #[ORM\Table(name: 'opencolibri_admin_passkey')]
 #[ORM\Index(name: 'opencolibri_admin_passkey_user_handle_idx', columns: ['user_handle'])]
 class AdminPasskey implements AdminPasskeyInterface
@@ -81,7 +86,7 @@ class AdminPasskey implements AdminPasskeyInterface
     #[ORM\Column(name: 'last_used_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $lastUsedAt = null;
 
-    private function __construct(AdminUserInterface $adminUser, CredentialRecord $credentialRecord, \DateTimeImmutable $createdAt)
+    public function __construct(AdminUserInterface $adminUser, CredentialRecord $credentialRecord, \DateTimeImmutable $createdAt)
     {
         $this->adminUser = $adminUser;
         $this->createdAt = $createdAt;
@@ -95,14 +100,6 @@ class AdminPasskey implements AdminPasskeyInterface
         $this->credentialPublicKey = $credentialRecord->credentialPublicKey;
         $this->userHandle = $credentialRecord->userHandle;
         $this->updateFromCredentialRecord($credentialRecord);
-    }
-
-    public static function fromCredentialRecord(
-        AdminUserInterface $adminUser,
-        CredentialRecord $credentialRecord,
-        \DateTimeImmutable $createdAt,
-    ): self {
-        return new self($adminUser, $credentialRecord, $createdAt);
     }
 
     public static function hashCredentialId(string $publicKeyCredentialId): string

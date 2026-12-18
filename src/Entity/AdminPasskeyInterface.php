@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity;
 
 use Sylius\Component\Core\Model\AdminUserInterface;
+use Sylius\Resource\Model\ResourceInterface;
 use Webauthn\CredentialRecord;
 
-interface AdminPasskeyInterface
+interface AdminPasskeyInterface extends ResourceInterface
 {
     public function getId(): ?int;
 
