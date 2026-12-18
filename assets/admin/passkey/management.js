@@ -98,7 +98,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     document.querySelectorAll(CONTAINER).forEach((container) => {
-        container.querySelector('[data-opencolibri-admin-passkey-add]').disabled = true;
+        const addButton = container.querySelector('[data-opencolibri-admin-passkey-add]');
+        if (addButton !== null) {
+            addButton.disabled = true;
+        }
         showError(errorElement(container), container.dataset.messageUnsupported);
     });
 });

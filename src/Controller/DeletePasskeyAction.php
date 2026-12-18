@@ -7,13 +7,13 @@ namespace OpenColibri\SyliusAdminPasskeyLoginPlugin\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskeyInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
-use Sylius\Component\Core\Model\AdminUserInterface;
-use Symfony\Bundle\SecurityBundle\Security;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\Voter\AdminPasskeyVoter;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
@@ -25,7 +25,7 @@ final class DeletePasskeyAction
     public function __construct(
         private readonly AdminPasskeyRepositoryInterface $adminPasskeyRepository,
         private readonly EntityManagerInterface $entityManager,
-        private readonly Security $security,
+        private readonly AuthorizationCheckerInterface $authorizationChecker,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
     ) {
     }
@@ -37,13 +37,8 @@ final class DeletePasskeyAction
             throw new AccessDeniedHttpException('Invalid CSRF token.');
         }
 
-        $adminUser = $this->security->getUser();
         $passkey = $this->adminPasskeyRepository->find($id);
-        if (
-            null === $passkey ||
-            !$adminUser instanceof AdminUserInterface ||
-            $passkey->getAdminUser()->getId() !== $adminUser->getId()
-        ) {
+        if (null === $passkey || !$this->authorizationChecker->isGranted(AdminPasskeyVoter::MANAGE, $passkey)) {
             throw new NotFoundHttpException('Passkey not found.');
         }
 

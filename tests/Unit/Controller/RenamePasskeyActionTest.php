@@ -7,12 +7,12 @@ namespace Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Unit\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Unit\AuthorizationCheckerTrait;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Controller\RenamePasskeyAction;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskey;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use Sylius\Component\Core\Model\AdminUser;
 use Sylius\Component\Core\Model\AdminUserInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\Extension\Csrf\CsrfExtension;
 use Symfony\Component\Form\Extension\HttpFoundation\HttpFoundationExtension;
 use Symfony\Component\Form\FormView;
@@ -23,6 +23,7 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Uid\Uuid;
@@ -32,6 +33,8 @@ use Webauthn\TrustPath\EmptyTrustPath;
 
 final class RenamePasskeyActionTest extends TestCase
 {
+    use AuthorizationCheckerTrait;
+
     private const VALID_TOKEN = 'valid-token';
 
     private EntityManagerInterface&MockObject $entityManager;
@@ -143,17 +146,32 @@ final class RenamePasskeyActionTest extends TestCase
         self::assertSame('/app_admin_user_passkeys/1', $response->getTargetUrl());
     }
 
+    public function testItRedirectsToTheOwnerWhenAnotherAdminMayRenameThePasskey(): void
+    {
+        $passkey = $this->createPasskey(self::createAdmin(1));
+        $grantingChecker = $this->createStub(AuthorizationCheckerInterface::class);
+        $grantingChecker->method('isGranted')->willReturn(true);
+
+        $response = $this->createAction($passkey, loggedInUser: self::createAdmin(2), authorizationChecker: $grantingChecker)(
+            $this->createPostRequest(self::VALID_TOKEN, 'Revoked soon'),
+            7,
+        );
+
+        self::assertInstanceOf(RedirectResponse::class, $response);
+        self::assertSame('/admin/users/1/edit', $response->getTargetUrl());
+    }
+
     private function createAction(
         ?AdminPasskey $passkey,
         AdminUserInterface $loggedInUser,
         string $adminUserUpdateRoute = 'sylius_admin_admin_user_update',
+        ?AuthorizationCheckerInterface $authorizationChecker = null,
     ): RenamePasskeyAction
     {
         $repository = $this->createStub(AdminPasskeyRepositoryInterface::class);
         $repository->method('find')->willReturnCallback(static fn (mixed $id): ?AdminPasskey => 7 === $id ? $passkey : null);
 
-        $security = $this->createStub(Security::class);
-        $security->method('getUser')->willReturn($loggedInUser);
+        $authorizationChecker ??= $this->createAuthorizationChecker($loggedInUser);
 
         $csrfTokenManager = $this->createStub(CsrfTokenManagerInterface::class);
         $csrfTokenManager->method('getToken')->willReturnCallback(static fn (string $id): CsrfToken => new CsrfToken($id, self::VALID_TOKEN));
@@ -179,7 +197,7 @@ final class RenamePasskeyActionTest extends TestCase
             return $template;
         });
 
-        return new RenamePasskeyAction($repository, $this->entityManager, $security, $formFactory, $urlGenerator, $twig, $adminUserUpdateRoute);
+        return new RenamePasskeyAction($repository, $this->entityManager, $authorizationChecker, $formFactory, $urlGenerator, $twig, $adminUserUpdateRoute);
     }
 
     private function createPostRequest(string $csrfToken, string $name): Request

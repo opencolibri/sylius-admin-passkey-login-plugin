@@ -7,12 +7,12 @@ namespace Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Unit\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Unit\AuthorizationCheckerTrait;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Controller\DeletePasskeyAction;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskey;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use Sylius\Component\Core\Model\AdminUser;
 use Sylius\Component\Core\Model\AdminUserInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -26,6 +26,8 @@ use Webauthn\TrustPath\EmptyTrustPath;
 
 final class DeletePasskeyActionTest extends TestCase
 {
+    use AuthorizationCheckerTrait;
+
     private const VALID_TOKEN = 'valid-token';
 
     private EntityManagerInterface&MockObject $entityManager;
@@ -86,15 +88,14 @@ final class DeletePasskeyActionTest extends TestCase
         $repository = $this->createStub(AdminPasskeyRepositoryInterface::class);
         $repository->method('find')->willReturnCallback(static fn (mixed $id): ?AdminPasskey => 7 === $id ? $passkey : null);
 
-        $security = $this->createStub(Security::class);
-        $security->method('getUser')->willReturn($loggedInUser);
+        $authorizationChecker = $this->createAuthorizationChecker($loggedInUser);
 
         $csrfTokenManager = $this->createStub(CsrfTokenManagerInterface::class);
         $csrfTokenManager->method('isTokenValid')->willReturnCallback(
             static fn (CsrfToken $token): bool => DeletePasskeyAction::CSRF_TOKEN_PREFIX . '7' === $token->getId() && self::VALID_TOKEN === $token->getValue(),
         );
 
-        return new DeletePasskeyAction($repository, $this->entityManager, $security, $csrfTokenManager);
+        return new DeletePasskeyAction($repository, $this->entityManager, $authorizationChecker, $csrfTokenManager);
     }
 
     private function createRequest(string $csrfToken): Request

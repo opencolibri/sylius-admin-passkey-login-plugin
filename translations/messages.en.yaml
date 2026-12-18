@@ -4,6 +4,7 @@ opencolibri_sylius_admin_passkey_login:
         passkeys: Passkeys
         intro: Sign in without a password - using your fingerprint, face or device PIN.
         only_own_account: Passkeys can only be managed by the administrator while signed in to their own account.
+        add_only_own_account: Only the administrator can add passkeys, while signed in to their own account.
         unnamed_passkey: Passkey
         created_at: Added
         last_used_at: Last used

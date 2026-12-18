@@ -7,12 +7,12 @@ namespace Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Unit\Security;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Unit\AuthorizationCheckerTrait;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskey;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyCreationSuccessHandler;
 use Sylius\Component\Core\Model\AdminUser;
 use Sylius\Component\Core\Model\AdminUserInterface;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Uid\Uuid;
 use Webauthn\CredentialRecord;
@@ -20,6 +20,8 @@ use Webauthn\TrustPath\EmptyTrustPath;
 
 final class PasskeyCreationSuccessHandlerTest extends TestCase
 {
+    use AuthorizationCheckerTrait;
+
     private const CREDENTIAL_ID = "\x01\x02\xfa\xfb credential";
 
     #[DataProvider('provideNames')]
@@ -78,10 +80,9 @@ final class PasskeyCreationSuccessHandlerTest extends TestCase
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->expects($expectFlush ? self::once() : self::never())->method('flush');
 
-        $security = $this->createStub(Security::class);
-        $security->method('getUser')->willReturn($loggedInUser);
+        $authorizationChecker = $this->createAuthorizationChecker($loggedInUser);
 
-        return new PasskeyCreationSuccessHandler($repository, $entityManager, $security);
+        return new PasskeyCreationSuccessHandler($repository, $entityManager, $authorizationChecker);
     }
 
     /** @param array<string, mixed> $data */

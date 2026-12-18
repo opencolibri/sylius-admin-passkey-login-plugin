@@ -18,6 +18,7 @@ use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyAuthenticationSucc
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyCreationSuccessHandler;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyUserLoaderListener;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\UserHandleGenerator;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\Voter\AdminPasskeyVoter;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\UserHandleGeneratorInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Twig\AdminPasskeyExtension;
 
@@ -66,7 +67,7 @@ return static function (ContainerConfigurator $container): void {
         ->args([
             service('opencolibri_sylius_admin_passkey_login.repository.admin_passkey'),
             service('opencolibri_sylius_admin_passkey_login.manager.admin_passkey'),
-            service('security.helper'),
+            service('security.authorization_checker'),
         ])
     ;
     $services->alias(PasskeyCreationSuccessHandler::class, 'opencolibri_sylius_admin_passkey_login.security.passkey_creation_success_handler');
@@ -92,7 +93,7 @@ return static function (ContainerConfigurator $container): void {
         ->args([
             service('opencolibri_sylius_admin_passkey_login.repository.admin_passkey'),
             service('opencolibri_sylius_admin_passkey_login.manager.admin_passkey'),
-            service('security.helper'),
+            service('security.authorization_checker'),
             service('security.csrf.token_manager'),
         ])
         ->tag('controller.service_arguments')
@@ -103,7 +104,7 @@ return static function (ContainerConfigurator $container): void {
         ->args([
             service('opencolibri_sylius_admin_passkey_login.repository.admin_passkey'),
             service('opencolibri_sylius_admin_passkey_login.manager.admin_passkey'),
-            service('security.helper'),
+            service('security.authorization_checker'),
             service('form.factory'),
             service('router'),
             service('twig'),
@@ -126,6 +127,11 @@ return static function (ContainerConfigurator $container): void {
     ;
     $services->alias(AdminPasskeyChecker::class, 'opencolibri_sylius_admin_passkey_login.checker.admin_passkey');
     $services->alias(AdminPasskeyCheckerInterface::class, 'opencolibri_sylius_admin_passkey_login.checker.admin_passkey');
+
+    $services->set('opencolibri_sylius_admin_passkey_login.security.voter.admin_passkey', AdminPasskeyVoter::class)
+        ->tag('security.voter')
+    ;
+    $services->alias(AdminPasskeyVoter::class, 'opencolibri_sylius_admin_passkey_login.security.voter.admin_passkey');
 
     $services->set('opencolibri_sylius_admin_passkey_login.grid.mutator.admin_user', AdminUserGridMutator::class)
         ->tag('sylius.grid_mutator', ['grid' => AdminUserGridMutator::GRID])

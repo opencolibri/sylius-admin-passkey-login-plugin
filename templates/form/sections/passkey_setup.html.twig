@@ -1,4 +1,6 @@
 {% set resource = hookable_metadata.context.resource %}
+{% set can_manage = is_granted('OPENCOLIBRI_ADMIN_PASSKEY_MANAGE', resource) %}
+{# A passkey is always registered for the logged-in admin, so only the own account can add one. #}
 {% set is_own_account = app.user is not null and resource.id is not null and resource.id == app.user.id %}
 
 <div class="card mb-3" data-live-ignore>
@@ -8,7 +10,7 @@
         </div>
     </div>
     <div class="card-body">
-        {% if not is_own_account %}
+        {% if not can_manage %}
             <p class="text-secondary mb-0">
                 {{ ux_icon('tabler:user-key', {class: 'icon'}) }}
                 {{ 'opencolibri_sylius_admin_passkey_login.ui.only_own_account'|trans }}
@@ -82,20 +84,26 @@
                     </div>
                 {% endif %}
 
-                <div class="input-group">
-                    <input
-                        type="text"
-                        class="form-control"
-                        maxlength="100"
-                        placeholder="{{ 'opencolibri_sylius_admin_passkey_login.ui.name_placeholder'|trans }}"
-                        aria-label="{{ 'opencolibri_sylius_admin_passkey_login.ui.name_placeholder'|trans }}"
-                        data-opencolibri-admin-passkey-name
-                    >
-                    <button type="button" class="btn btn-primary" data-opencolibri-admin-passkey-add>
-                        {{ ux_icon('tabler:plus', {class: 'icon'}) }}
-                        {{ 'opencolibri_sylius_admin_passkey_login.ui.add_passkey'|trans }}
-                    </button>
-                </div>
+                {% if is_own_account %}
+                    <div class="input-group">
+                        <input
+                            type="text"
+                            class="form-control"
+                            maxlength="100"
+                            placeholder="{{ 'opencolibri_sylius_admin_passkey_login.ui.name_placeholder'|trans }}"
+                            aria-label="{{ 'opencolibri_sylius_admin_passkey_login.ui.name_placeholder'|trans }}"
+                            data-opencolibri-admin-passkey-name
+                        >
+                        <button type="button" class="btn btn-primary" data-opencolibri-admin-passkey-add>
+                            {{ ux_icon('tabler:plus', {class: 'icon'}) }}
+                            {{ 'opencolibri_sylius_admin_passkey_login.ui.add_passkey'|trans }}
+                        </button>
+                    </div>
+                {% else %}
+                    <p class="text-secondary mb-0">
+                        {{ 'opencolibri_sylius_admin_passkey_login.ui.add_only_own_account'|trans }}
+                    </p>
+                {% endif %}
 
                 <div class="alert alert-danger mt-3 mb-0 d-none" role="alert" data-opencolibri-admin-passkey-error></div>
             </div>

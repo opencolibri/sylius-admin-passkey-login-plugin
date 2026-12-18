@@ -305,12 +305,46 @@ The WebAuthn bundle does not use the Doctrine repository directly but
 `opencolibri_sylius_admin_passkey_login.repository.admin_passkey_credential_record`, which converts between
 passkeys and WebAuthn credential records.
 
+### Who can manage passkeys
+
+The voter `Security\Voter\AdminPasskeyVoter` grants the attribute `OPENCOLIBRI_ADMIN_PASSKEY_MANAGE`
+(`AdminPasskeyVoter::MANAGE`) to the owner: on an admin user (list, rename and delete their passkeys) and on a
+passkey (rename and delete it). The controllers, the creation success handler and the passkey section of the admin user
+page check this attribute.
+
+To let more admins manage passkeys, for example super admins revoking a lost passkey, add your own voter. With the
+default `affirmative` strategy, one granting voter is enough:
+
+```php
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\Voter\AdminPasskeyVoter;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\Vote;
+use Symfony\Component\Security\Core\Authorization\Voter\Voter;
+
+final class SuperAdminPasskeyVoter extends Voter
+{
+    protected function supports(string $attribute, mixed $subject): bool
+    {
+        return AdminPasskeyVoter::MANAGE === $attribute;
+    }
+
+    protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
+    {
+        return in_array('ROLE_SUPER_ADMIN', $token->getRoleNames(), true);
+    }
+}
+```
+
+Adding a passkey is not part of this rule: a passkey is always registered for the logged-in admin, so the add form
+is only shown on the own account.
+
 ## Security notes
 
 - A passkey is always attached to the **logged-in** admin; the registration endpoints never take a user
   from the request.
 - The passkey login always signs in the owner of the passkey; the user is never looked up by username or email.
-- Deleting a passkey requires a CSRF token. A passkey of another admin is answered with `404`.
+- Deleting a passkey requires a CSRF token. Renaming or deleting a passkey that the admin may not manage
+  (security attribute `OPENCOLIBRI_ADMIN_PASSKEY_MANAGE`, see below) is answered with `404`.
 - The login response does not reveal whether an account exists or has a passkey; unknown usernames get
   fake, stable credential IDs from the WebAuthn bundle.
 - Disabled admins cannot sign in with a passkey (the firewall user checker applies).
@@ -368,6 +402,7 @@ identifiers that name this resource or something derived from it:
 | WebAuthn profile (also used in the WebAuthn route names) | `opencolibri_admin_passkey` |
 | CSRF token IDs | `opencolibri_admin_passkey_delete_<id>` |
 | Form block prefixes | `opencolibri_admin_passkey_rename` |
+| Security attributes (upper case) | `OPENCOLIBRI_ADMIN_PASSKEY_MANAGE` |
 | Twig functions | `opencolibri_admin_passkeys()`, `opencolibri_admin_passkey_exists()`, `opencolibri_admin_passkey_login_urls()` |
 | HTML data attributes for the JavaScript (kebab-case) | `data-opencolibri-admin-passkey`, `data-opencolibri-admin-passkey-add` |
 
