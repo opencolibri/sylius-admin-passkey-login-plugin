@@ -16,6 +16,13 @@ final class OpenColibriSyliusAdminPasskeyLoginExtension extends AbstractResource
 {
     use PrependDoctrineMigrationsTrait;
 
+    public const ALIAS = 'opencolibri_sylius_admin_passkey_login';
+
+    public function getAlias(): string
+    {
+        return self::ALIAS;
+    }
+
     public function load(array $configs, ContainerBuilder $container): void
     {
         $loader = new PhpFileLoader($container, new FileLocator(__DIR__ . '/../../config'));
