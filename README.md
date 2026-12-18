@@ -110,15 +110,39 @@ Only the currently logged-in admin can manage their own passkeys.
     bin/console doctrine:migrations:migrate
     ```
 
-7. Add the plugin JavaScript to your admin entry point `assets/admin/entrypoint.js` and rebuild the assets:
+7. Register the Stimulus controllers of the plugin and rebuild the assets. With Symfony Flex, `composer require`
+   already added them to `package.json` and `assets/controllers.json` (the plugin has the `symfony-ux` keyword).
+   Sylius-Standard merges `assets/controllers.json` into both the admin and the shop build, so the shop build gets two
+   lazy chunks it never loads. This is harmless; to avoid it, move the entry to `assets/admin/controllers.json`.
+   Without Flex, add the package to `package.json`:
 
-    ```js
-    import '../../vendor/opencolibri/sylius-admin-passkey-login-plugin/assets/admin/entrypoint';
+    ```json
+    {
+        "dependencies": {
+            "@opencolibri/sylius-admin-passkey-login-plugin": "file:vendor/opencolibri/sylius-admin-passkey-login-plugin/assets"
+        }
+    }
+    ```
+
+    and the controllers to `assets/admin/controllers.json` (or `assets/controllers.json`):
+
+    ```json
+    {
+        "controllers": {
+            "@opencolibri/sylius-admin-passkey-login-plugin": {
+                "passkey-login": { "enabled": true, "fetch": "lazy" },
+                "passkey-management": { "enabled": true, "fetch": "lazy" }
+            }
+        }
+    }
     ```
 
     ```bash
+    yarn install --force
     yarn build
     ```
+
+    If you imported `assets/admin/entrypoint` of an earlier version in your admin entry point, remove that import.
 
 8. Clear the cache:
 
@@ -323,12 +347,13 @@ The card around the section (title "Passkeys", the notice for other admins) and 
 `form/sections/passkey_setup.html.twig` on purpose: they are the frame and the JavaScript plumbing of the section, not
 parts to rearrange. To change them, override that template.
 
-The JavaScript finds its elements through data attributes. A replacement of a hookable has to keep them:
+The section is driven by the Stimulus controller `opencolibri/admin-passkey-management` (see "JavaScript" below).
+A replacement of a hookable has to keep its targets and actions (`C` stands for `'opencolibri/admin-passkey-management'`):
 
-| Hookable | Required attributes |
+| Hookable | Required Stimulus helpers |
 |---|---|
-| `add_form` | `data-opencolibri-admin-passkey-name` on the name input, `data-opencolibri-admin-passkey-add` on the add button |
-| `P.list.row.actions` `delete` | `data-opencolibri-admin-passkey-delete` on the button, with `data-url`, `data-csrf-token` and `data-confirm` |
+| `add_form` | name input: `stimulus_target(C, 'name')` and `stimulus_action(C, 'addOnEnter', 'keydown.enter')`; add button: `stimulus_target(C, 'add')` and `stimulus_action(C, 'add')` |
+| `P.list.row.actions` `delete` | `stimulus_action(C, 'delete', 'click', {url: …, csrfToken: …, confirm: …})` |
 
 Disabling `add_form` or `delete` simply removes the action. Without the name input, new passkeys stay unnamed.
 
@@ -345,6 +370,36 @@ sylius_twig_hooks:
             device:
                 template: 'admin/passkey/row/device.html.twig' # <td>{{ hookable_metadata.context.passkey… }}</td>
                 priority: 150
+```
+
+### JavaScript
+
+The admin JavaScript consists of two lazy Stimulus controllers, declared in
+[`assets/package.json`](assets/package.json):
+
+| Controller | Element | Targets | Actions |
+|---|---|---|---|
+| `opencolibri--admin-passkey-login` | login button block | `button`, `error` | `login` |
+| `opencolibri--admin-passkey-management` | passkey section | `name`, `add`, `error` | `add`, `addOnEnter`, `delete` (params `url`, `csrfToken`, `confirm`) |
+
+URLs and messages are passed as values (`optionsUrl`, `resultUrl`, `message…`). The login block is hidden until the
+controller has checked that the browser supports passkeys.
+
+To change the behavior, disable a controller in your `controllers.json` (`"enabled": false`) and register your own
+controller under the same name, for example one extending the plugin's controller. The `require.context()` of
+`assets/admin/bootstrap.js` derives the name from the path: the `opencolibri/` subfolder gives the `opencolibri--` prefix,
+and underscores become dashes.
+
+```js
+// assets/admin/controllers/opencolibri/admin_passkey_management_controller.js,
+// registered as "opencolibri--admin-passkey-management"
+import PasskeyManagementController from '@opencolibri/sylius-admin-passkey-login-plugin/admin/controllers/passkey_management_controller';
+
+export default class extends PasskeyManagementController {
+    errorMessageFor(error) {
+        return `${super.errorMessageFor(error)} (${error.name})`;
+    }
+}
 ```
 
 ### Events
@@ -480,7 +535,7 @@ identifiers that name this resource or something derived from it:
 | Form block prefixes | `opencolibri_admin_passkey_rename` |
 | Security attributes (upper case) | `OPENCOLIBRI_ADMIN_PASSKEY_MANAGE` |
 | Twig functions | `opencolibri_admin_passkeys()`, `opencolibri_admin_passkey_exists()`, `opencolibri_admin_passkey_login_urls()` |
-| HTML data attributes for the JavaScript (kebab-case) | `data-opencolibri-admin-passkey`, `data-opencolibri-admin-passkey-add` |
+| Stimulus controllers (kebab-case) | `opencolibri--admin-passkey-login`, `opencolibri--admin-passkey-management` |
 
 When in doubt: does the identifier name a part of the plugin (a service, a route, a message, a hook)? Then use the long
 prefix. Does it name the admin passkey or something derived from it (a table, a profile, a token, a form, a template
@@ -488,8 +543,10 @@ function, an HTML attribute)? Then use the short prefix.
 
 Some names do not follow either rule:
 
-- Data attributes that only carry a value for an element that already has a prefixed attribute are not prefixed and are
-  read through `dataset`, e.g. `data-options-url`, `data-message-cancelled`, `data-csrf-token`.
+- Values, targets and actions of the Stimulus controllers follow Stimulus' own naming
+  (`data-opencolibri--admin-passkey-management-target="add"`); the templates generate them with
+  `stimulus_controller()`, `stimulus_target()` and `stimulus_action()`. The npm package is named after the Composer
+  package (`@opencolibri/sylius-admin-passkey-login-plugin`).
 - Hookables that the plugin adds to hooks of Sylius are named after what they render, without prefix
   (`passkey_login`, `passkey_setup`), like the hookables of Sylius itself. Hooks rendered inside such a hookable use
   relative names, so they are nested under the Sylius hook

@@ -1,4 +1,15 @@
 {
-  "controllers": [],
+  "controllers": {
+    "@opencolibri/sylius-admin-passkey-login-plugin": {
+      "passkey-login": {
+        "enabled": true,
+        "fetch": "lazy"
+      },
+      "passkey-management": {
+        "enabled": true,
+        "fetch": "lazy"
+      }
+    }
+  },
   "entrypoints": []
 }
