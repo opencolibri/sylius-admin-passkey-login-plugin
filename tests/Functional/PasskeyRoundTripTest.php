@@ -13,7 +13,7 @@ use Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Functional\WebAuthn\VirtualA
 
 /**
  * Registers a passkey and signs in with it through the WebAuthn endpoints, with a software authenticator
- * answering the options the way the browser does in assets/admin/passkey/*.js.
+ * answering the options the way the browser does in the Stimulus controllers (assets/admin/controllers/).
  */
 final class PasskeyRoundTripTest extends FunctionalTestCase
 {
@@ -157,7 +157,7 @@ final class PasskeyRoundTripTest extends FunctionalTestCase
         $this->client->request('GET', $this->accountUrl($adminUser));
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('[data-opencolibri-admin-passkey]');
+        self::assertSelectorExists('[data-controller="opencolibri--admin-passkey-management"]');
     }
 
     /** @param array<string, mixed> $data */

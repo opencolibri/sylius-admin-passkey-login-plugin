@@ -1,0 +1,26 @@
+{
+    "name": "@opencolibri/sylius-admin-passkey-login-plugin",
+    "description": "Stimulus controllers of the Sylius Admin Passkey Login Plugin",
+    "version": "1.0.0",
+    "license": "MIT",
+    "private": true,
+    "symfony": {
+        "controllers": {
+            "passkey-login": {
+                "main": "admin/controllers/passkey_login_controller.js",
+                "name": "opencolibri/admin-passkey-login",
+                "fetch": "lazy",
+                "enabled": true
+            },
+            "passkey-management": {
+                "main": "admin/controllers/passkey_management_controller.js",
+                "name": "opencolibri/admin-passkey-management",
+                "fetch": "lazy",
+                "enabled": true
+            }
+        }
+    },
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0.0"
+    }
+}

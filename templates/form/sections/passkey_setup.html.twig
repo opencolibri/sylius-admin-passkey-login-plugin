@@ -18,22 +18,21 @@
         {% else %}
             {% set registration_urls = opencolibri_admin_passkey_registration_urls() %}
 
-            <div
-                data-opencolibri-admin-passkey
-                data-options-url="{{ registration_urls.options }}"
-                data-result-url="{{ registration_urls.result }}"
-                data-message-unsupported="{{ 'opencolibri_sylius_admin_passkey_login.ui.error_unsupported'|trans }}"
-                data-message-cancelled="{{ 'opencolibri_sylius_admin_passkey_login.ui.error_cancelled'|trans }}"
-                data-message-already-registered="{{ 'opencolibri_sylius_admin_passkey_login.ui.error_already_registered'|trans }}"
-                data-message-generic="{{ 'opencolibri_sylius_admin_passkey_login.ui.error_generic'|trans }}"
-            >
+            <div {{ stimulus_controller('opencolibri/admin-passkey-management', {
+                optionsUrl: registration_urls.options,
+                resultUrl: registration_urls.result,
+                messageUnsupported: 'opencolibri_sylius_admin_passkey_login.ui.error_unsupported'|trans,
+                messageCancelled: 'opencolibri_sylius_admin_passkey_login.ui.error_cancelled'|trans,
+                messageAlreadyRegistered: 'opencolibri_sylius_admin_passkey_login.ui.error_already_registered'|trans,
+                messageGeneric: 'opencolibri_sylius_admin_passkey_login.ui.error_generic'|trans,
+            }) }}>
                 {% hook 'passkey_setup' with {
                     passkeys: opencolibri_admin_passkeys(resource),
                     is_own_account: is_own_account,
                 } %}
 
                 {# Not a hookable: the JavaScript shows its errors here, so the element must always exist. #}
-                <div class="alert alert-danger mt-3 mb-0 d-none" role="alert" data-opencolibri-admin-passkey-error></div>
+                <div class="alert alert-danger mt-3 mb-0 d-none" role="alert" {{ stimulus_target('opencolibri/admin-passkey-management', 'error') }}></div>
             </div>
         {% endif %}
     </div>

@@ -17,11 +17,11 @@ final class PasskeyManagementTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', '/admin/login');
 
         self::assertResponseIsSuccessful();
-        $container = $crawler->filter('[data-opencolibri-admin-passkey-login]');
+        $container = $crawler->filter('[data-controller="opencolibri--admin-passkey-login"]');
         self::assertCount(1, $container);
-        self::assertSame('/admin/login/passkey/options', $container->attr('data-options-url'));
-        self::assertSame('/admin/login/passkey', $container->attr('data-result-url'));
-        self::assertSelectorExists('[data-opencolibri-admin-passkey-login-button]');
+        self::assertSame('/admin/login/passkey/options', $container->attr('data-opencolibri--admin-passkey-login-options-url-value'));
+        self::assertSame('/admin/login/passkey', $container->attr('data-opencolibri--admin-passkey-login-result-url-value'));
+        self::assertSelectorExists('[data-opencolibri--admin-passkey-login-target="button"]');
     }
 
     public function testTheOwnAccountListsAndManagesItsPasskeys(): void
@@ -38,17 +38,17 @@ final class PasskeyManagementTest extends FunctionalTestCase
         self::assertContains('Personal information', $cardTitles);
         self::assertContains('Passkeys', $cardTitles);
 
-        $section = $crawler->filter('[data-opencolibri-admin-passkey]');
+        $section = $crawler->filter('[data-controller="opencolibri--admin-passkey-management"]');
         self::assertCount(1, $section);
-        self::assertSame('/admin/passkeys/options', $section->attr('data-options-url'));
-        self::assertSame('/admin/passkeys', $section->attr('data-result-url'));
+        self::assertSame('/admin/passkeys/options', $section->attr('data-opencolibri--admin-passkey-management-options-url-value'));
+        self::assertSame('/admin/passkeys', $section->attr('data-opencolibri--admin-passkey-management-result-url-value'));
         self::assertStringContainsString('MacBook Touch ID', $section->text());
         self::assertCount(1, $section->filter(sprintf('a[href="/admin/passkeys/%d/rename"]', $passkey->getId())));
         self::assertSame(
             sprintf('/admin/passkeys/%d/delete', $passkey->getId()),
-            $section->filter('[data-opencolibri-admin-passkey-delete]')->attr('data-url'),
+            $section->filter('[data-action*="opencolibri--admin-passkey-management#delete"]')->attr('data-opencolibri--admin-passkey-management-url-param'),
         );
-        self::assertSelectorExists('[data-opencolibri-admin-passkey-add]');
+        self::assertSelectorExists('[data-opencolibri--admin-passkey-management-target="add"]');
     }
 
     public function testAnotherAdminAccountOnlyShowsANotice(): void
@@ -61,7 +61,7 @@ final class PasskeyManagementTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', $this->accountUrl($bob));
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorNotExists('[data-opencolibri-admin-passkey]');
+        self::assertSelectorNotExists('[data-controller="opencolibri--admin-passkey-management"]');
         self::assertSelectorTextContains('body', 'Passkeys can only be managed by the administrator while signed in to their own account.');
         self::assertStringNotContainsString('Bob YubiKey', (string) $this->client->getResponse()->getContent());
     }
@@ -85,7 +85,7 @@ final class PasskeyManagementTest extends FunctionalTestCase
         $this->loginAs($alice);
 
         $crawler = $this->client->request('GET', $this->accountUrl($alice));
-        $csrfToken = (string) $crawler->filter('[data-opencolibri-admin-passkey-delete]')->attr('data-csrf-token');
+        $csrfToken = (string) $crawler->filter('[data-action*="opencolibri--admin-passkey-management#delete"]')->attr('data-opencolibri--admin-passkey-management-csrf-token-param');
 
         $this->client->request('POST', sprintf('/admin/passkeys/%d/delete', $passkeyId), ['_csrf_token' => $csrfToken]);
 

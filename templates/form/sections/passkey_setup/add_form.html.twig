@@ -6,9 +6,15 @@
             maxlength="100"
             placeholder="{{ 'opencolibri_sylius_admin_passkey_login.ui.name_placeholder'|trans }}"
             aria-label="{{ 'opencolibri_sylius_admin_passkey_login.ui.name_placeholder'|trans }}"
-            data-opencolibri-admin-passkey-name
+            {{ stimulus_target('opencolibri/admin-passkey-management', 'name') }}
+            {{ stimulus_action('opencolibri/admin-passkey-management', 'addOnEnter', 'keydown.enter') }}
         >
-        <button type="button" class="btn btn-primary" data-opencolibri-admin-passkey-add>
+        <button
+            type="button"
+            class="btn btn-primary"
+            {{ stimulus_target('opencolibri/admin-passkey-management', 'add') }}
+            {{ stimulus_action('opencolibri/admin-passkey-management', 'add') }}
+        >
             {{ ux_icon('tabler:plus', {class: 'icon'}) }}
             {{ 'opencolibri_sylius_admin_passkey_login.ui.add_passkey'|trans }}
         </button>

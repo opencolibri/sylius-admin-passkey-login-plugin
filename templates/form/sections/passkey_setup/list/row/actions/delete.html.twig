@@ -3,10 +3,11 @@
 <button
     type="button"
     class="btn btn-ghost-danger btn-sm"
-    data-opencolibri-admin-passkey-delete
-    data-url="{{ path('opencolibri_sylius_admin_passkey_login_admin_passkey_delete', {id: passkey.id}) }}"
-    data-csrf-token="{{ csrf_token('opencolibri_admin_passkey_delete_' ~ passkey.id) }}"
-    data-confirm="{{ 'opencolibri_sylius_admin_passkey_login.ui.delete_confirm'|trans({'%name%': passkey.name ?? 'opencolibri_sylius_admin_passkey_login.ui.unnamed_passkey'|trans}) }}"
+    {{ stimulus_action('opencolibri/admin-passkey-management', 'delete', 'click', {
+        url: path('opencolibri_sylius_admin_passkey_login_admin_passkey_delete', {id: passkey.id}),
+        csrfToken: csrf_token('opencolibri_admin_passkey_delete_' ~ passkey.id),
+        confirm: 'opencolibri_sylius_admin_passkey_login.ui.delete_confirm'|trans({'%name%': passkey.name ?? 'opencolibri_sylius_admin_passkey_login.ui.unnamed_passkey'|trans}),
+    }) }}
 >
     {{ ux_icon('tabler:trash', {class: 'icon'}) }}
     {{ 'opencolibri_sylius_admin_passkey_login.ui.delete'|trans }}
