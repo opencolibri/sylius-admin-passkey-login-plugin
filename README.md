@@ -312,12 +312,25 @@ The passkey section of the admin user page is the hookable `passkey_setup` in
 replaced, disabled or extended without overriding the whole template (`P` stands for
 `sylius_admin.admin_user.update.content.form.sections.passkey_setup`):
 
-| Hook | Hookables | Context |
+| Hook | Hookables (priority) | Context |
 |---|---|---|
-| `P` | `intro`, `list`, `add_form`, `error` | `resource`, `passkeys`, `is_own_account` |
-| `P.list.header` | `name`, `created_at`, `last_used_at`, `actions` | |
-| `P.list.row` | `name`, `created_at`, `last_used_at`, `actions` | `passkey` |
-| `P.list.row.actions` | `rename`, `delete` | `passkey` |
+| `P` | `intro` (300), `list` (200), `add_form` (100) | `resource`, `passkeys`, `is_own_account` |
+| `P.list.header` | `name` (300), `created_at` (200), `last_used_at` (100), `actions` (0) | |
+| `P.list.row` | `name` (300), `created_at` (200), `last_used_at` (100), `actions` (0) | `passkey` |
+| `P.list.row.actions` | `rename` (100), `delete` (0) | `passkey` |
+
+The card around the section (title "Passkeys", the notice for other admins) and the error message element stay in
+`form/sections/passkey_setup.html.twig` on purpose: they are the frame and the JavaScript plumbing of the section, not
+parts to rearrange. To change them, override that template.
+
+The JavaScript finds its elements through data attributes. A replacement of a hookable has to keep them:
+
+| Hookable | Required attributes |
+|---|---|
+| `add_form` | `data-opencolibri-admin-passkey-name` on the name input, `data-opencolibri-admin-passkey-add` on the add button |
+| `P.list.row.actions` `delete` | `data-opencolibri-admin-passkey-delete` on the button, with `data-url`, `data-csrf-token` and `data-confirm` |
+
+Disabling `add_form` or `delete` simply removes the action. Without the name input, new passkeys stay unnamed.
 
 For example, an additional column:
 

@@ -31,6 +31,9 @@
                     passkeys: opencolibri_admin_passkeys(resource),
                     is_own_account: is_own_account,
                 } %}
+
+                {# Not a hookable: the JavaScript shows its errors here, so the element must always exist. #}
+                <div class="alert alert-danger mt-3 mb-0 d-none" role="alert" data-opencolibri-admin-passkey-error></div>
             </div>
         {% endif %}
     </div>

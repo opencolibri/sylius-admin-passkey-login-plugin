@@ -23,9 +23,6 @@ sylius_twig_hooks:
             add_form:
                 template: '@OpenColibriSyliusAdminPasskeyLoginPlugin/form/sections/passkey_setup/add_form.html.twig'
                 priority: 100
-            error:
-                template: '@OpenColibriSyliusAdminPasskeyLoginPlugin/form/sections/passkey_setup/error.html.twig'
-                priority: 0
 
         'sylius_admin.admin_user.update.content.form.sections.passkey_setup.list.header':
             name:
