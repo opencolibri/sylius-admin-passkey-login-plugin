@@ -128,6 +128,68 @@ Only the currently logged-in admin can manage their own passkeys.
 
 ## Configuration
 
+### Plugin options
+
+All options are optional; these are the defaults:
+
+```yaml
+# config/packages/opencolibri_sylius_admin_passkey_login.yaml
+opencolibri_sylius_admin_passkey_login:
+    # Firewall with the passkey login (the "webauthn" block of step 5 of the installation). Only used to build
+    # the URLs of the login button: the firewall itself is configured in your security.yaml.
+    firewall: admin
+    # Name of the WebAuthn profiles and of the registration controller configured by the plugin.
+    profile: opencolibri_admin_passkey
+    # Secret of the WebAuthn user handles, see "User handle secret" below.
+    user_handle_secret: '%kernel.secret%'
+    routes:
+        # Redirect after a passkey login, when no target path is stored in the session.
+        default_target: sylius_admin_dashboard
+        # Page with the passkeys of an admin user (receives "id"): redirect after renaming,
+        # back button and breadcrumb of the rename page.
+        admin_user_update: sylius_admin_admin_user_update
+```
+
+The `routes` options cover only these two places. The other links of the plugin pages, such as the dashboard and the
+admin users list in the breadcrumb of the rename page, use the Sylius routes; override the templates through their
+Twig hooks to change them.
+
+If you change `profile`, use the same name in the `webauthn.authentication.profile` option of your firewall and in
+the WebAuthn overrides below. The registration routes are named after it
+(`webauthn.controller.creation.request.<profile>`, `webauthn.controller.creation.response.<profile>`). The profile is needed at compile time, so it cannot be set through
+an environment variable (`%env()%`).
+
+The options are available as container parameters (`opencolibri_sylius_admin_passkey_login.firewall`, `….profile`,
+`….routes.default_target`, `….routes.admin_user_update`). Templates get the URLs through the Twig functions
+`opencolibri_admin_passkey_login_urls()`, `opencolibri_admin_passkey_registration_urls()` and
+`opencolibri_admin_passkey_admin_user_path(admin_user)`.
+
+### User handle secret
+
+The WebAuthn user handle of an admin is an HMAC-SHA256 of the admin id, keyed with `user_handle_secret`. By default
+this is `%kernel.secret%`, i.e. `APP_SECRET`. Changing the secret changes the user handle of every admin:
+
+- Existing passkeys still sign in: the plugin finds their owner through the stored credential.
+- But the registration no longer recognizes them (the existing passkeys are not excluded any more), so an authenticator
+  may create a second passkey for the same admin, and the device then lists both.
+
+To rotate `APP_SECRET` without this, pin the user handle secret to the current value first, for example through
+an environment variable:
+
+```yaml
+opencolibri_sylius_admin_passkey_login:
+    user_handle_secret: '%env(PASSKEY_USER_HANDLE_SECRET)%'
+```
+
+```dotenv
+# .env.local: the current value of APP_SECRET, kept when APP_SECRET changes
+PASSKEY_USER_HANDLE_SECRET=…
+```
+
+Treat it like any other secret: it must not leak (the user handle would identify the admin across sites).
+
+### WebAuthn bundle
+
 The plugin pre-configures the WebAuthn bundle with its own profile `opencolibri_admin_passkey`.
 All defaults are defined in the plugin's [`config/packages/webauthn.yaml`](config/packages/webauthn.yaml).
 Single values can be overridden in your application's `config/packages/webauthn.yaml`, for example the relying party ID

@@ -1,3 +1,7 @@
+# Defaults of the plugin, prepended to the WebAuthn bundle configuration by the extension.
+# The profile name "opencolibri_admin_passkey" is replaced by the plugin option "profile".
+# The file is read as plain YAML, not loaded as a Symfony config file: "when@<env>" blocks and "imports" are not
+# supported here.
 webauthn:
     credential_repository: opencolibri_sylius_admin_passkey_login.repository.admin_passkey_credential_record
     user_repository: opencolibri_sylius_admin_passkey_login.repository.admin_passkey_user_entity

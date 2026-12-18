@@ -129,7 +129,25 @@ final class RenamePasskeyActionTest extends TestCase
         $this->createAction(null, loggedInUser: self::createAdmin(1))(new Request(), 7);
     }
 
-    private function createAction(?AdminPasskey $passkey, AdminUserInterface $loggedInUser): RenamePasskeyAction
+    public function testItRedirectsToTheConfiguredAdminUserRoute(): void
+    {
+        $owner = self::createAdmin(1);
+        $passkey = $this->createPasskey($owner);
+
+        $response = $this->createAction($passkey, loggedInUser: $owner, adminUserUpdateRoute: 'app_admin_user_passkeys')(
+            $this->createPostRequest(self::VALID_TOKEN, 'iPhone'),
+            7,
+        );
+
+        self::assertInstanceOf(RedirectResponse::class, $response);
+        self::assertSame('/app_admin_user_passkeys/1', $response->getTargetUrl());
+    }
+
+    private function createAction(
+        ?AdminPasskey $passkey,
+        AdminUserInterface $loggedInUser,
+        string $adminUserUpdateRoute = 'sylius_admin_admin_user_update',
+    ): RenamePasskeyAction
     {
         $repository = $this->createStub(AdminPasskeyRepositoryInterface::class);
         $repository->method('find')->willReturnCallback(static fn (mixed $id): ?AdminPasskey => 7 === $id ? $passkey : null);
@@ -149,7 +167,9 @@ final class RenamePasskeyActionTest extends TestCase
 
         $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
         $urlGenerator->method('generate')->willReturnCallback(
-            static fn (string $route, array $parameters): string => sprintf('/admin/users/%s/edit', $parameters['id']),
+            static fn (string $route, array $parameters): string => 'sylius_admin_admin_user_update' === $route
+                ? sprintf('/admin/users/%s/edit', $parameters['id'])
+                : sprintf('/%s/%s', $route, $parameters['id']),
         );
 
         $twig = $this->createStub(Environment::class);
@@ -159,7 +179,7 @@ final class RenamePasskeyActionTest extends TestCase
             return $template;
         });
 
-        return new RenamePasskeyAction($repository, $this->entityManager, $security, $formFactory, $urlGenerator, $twig);
+        return new RenamePasskeyAction($repository, $this->entityManager, $security, $formFactory, $urlGenerator, $twig, $adminUserUpdateRoute);
     }
 
     private function createPostRequest(string $csrfToken, string $name): Request

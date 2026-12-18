@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OpenColibri\SyliusAdminPasskeyLoginPlugin\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\DependencyInjection\Configuration;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskey;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskeyInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Form\Type\PasskeyRenameType;
@@ -30,6 +31,7 @@ final class RenamePasskeyAction
         private readonly FormFactoryInterface $formFactory,
         private readonly UrlGeneratorInterface $generator,
         private readonly Environment $twig,
+        private readonly string $adminUserUpdateRoute = Configuration::DEFAULT_ADMIN_USER_UPDATE_ROUTE,
     ) {
     }
 
@@ -57,7 +59,7 @@ final class RenamePasskeyAction
                 $session->getFlashBag()->add('success', 'opencolibri_sylius_admin_passkey_login.passkey_renamed');
             }
 
-            return new RedirectResponse($this->generator->generate('sylius_admin_admin_user_update', ['id' => $adminUser->getId()]));
+            return new RedirectResponse($this->generator->generate($this->adminUserUpdateRoute, ['id' => $adminUser->getId()]));
         }
 
         return new Response(

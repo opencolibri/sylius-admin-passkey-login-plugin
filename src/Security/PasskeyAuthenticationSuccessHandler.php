@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OpenColibri\SyliusAdminPasskeyLoginPlugin\Security;
 
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\DependencyInjection\Configuration;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,7 +21,7 @@ final class PasskeyAuthenticationSuccessHandler implements AuthenticationSuccess
     public function __construct(
         private readonly Security $security,
         private readonly UrlGeneratorInterface $urlGenerator,
-        private readonly string $defaultTargetRoute = 'sylius_admin_dashboard',
+        private readonly string $defaultTargetRoute = Configuration::DEFAULT_TARGET_ROUTE,
     ) {
     }
 
