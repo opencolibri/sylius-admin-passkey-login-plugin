@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Functional;
 
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Controller\DeletePasskeyAction;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Event\PasskeyDeletedEvent;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Event\PasskeyRenamedEvent;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -89,6 +91,13 @@ final class PasskeyManagementTest extends FunctionalTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSame(['status' => 'ok'], json_decode((string) $this->client->getResponse()->getContent(), true));
+
+        $events = $this->getRecordedPasskeyEvents();
+        self::assertCount(1, $events);
+        self::assertInstanceOf(PasskeyDeletedEvent::class, $events[0]);
+        self::assertSame($passkeyId, $events[0]->getPasskeyId());
+        self::assertSame($alice->getId(), $events[0]->getAdminUser()->getId());
+
         self::assertNull($this->findPasskey($passkeyId));
     }
 
@@ -103,6 +112,7 @@ final class PasskeyManagementTest extends FunctionalTestCase
 
         $this->client->request('POST', sprintf('/admin/passkeys/%d/delete', $passkeyId));
         self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+        self::assertSame([], $this->getRecordedPasskeyEvents());
 
         self::assertNotNull($this->findPasskey($passkeyId));
     }
@@ -118,6 +128,7 @@ final class PasskeyManagementTest extends FunctionalTestCase
         $this->client->request('POST', sprintf('/admin/passkeys/%d/delete', $passkeyId), ['_csrf_token' => $csrfToken]);
 
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+        self::assertSame([], $this->getRecordedPasskeyEvents());
         self::assertNotNull($this->findPasskey($passkeyId));
     }
 
@@ -148,6 +159,13 @@ final class PasskeyManagementTest extends FunctionalTestCase
         $this->client->submit($form);
 
         self::assertResponseRedirects($this->accountUrl($alice));
+
+        $events = $this->getRecordedPasskeyEvents();
+        self::assertCount(1, $events);
+        self::assertInstanceOf(PasskeyRenamedEvent::class, $events[0]);
+        self::assertSame('Old name', $events[0]->getPreviousName());
+        self::assertSame('Work laptop', $events[0]->getPasskey()->getName());
+
         self::assertSame('Work laptop', $this->findPasskey($passkeyId)?->getName());
     }
 
@@ -180,6 +198,7 @@ final class PasskeyManagementTest extends FunctionalTestCase
             'opencolibri_admin_passkey_rename' => ['name' => 'Hijacked'],
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+        self::assertSame([], $this->getRecordedPasskeyEvents());
 
         self::assertSame('Bob YubiKey', $this->findPasskey($passkeyId)?->getName());
     }

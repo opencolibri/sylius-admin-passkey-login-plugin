@@ -18,7 +18,13 @@ doctrine:
                         dir: '%kernel.project_dir%/../../../tests/TestApplication/src/Entity'
                         prefix: Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin
 
-# The functional tests render admin pages without built assets.
 when@test:
+    # The functional tests render admin pages without built assets.
     webpack_encore:
         strict_mode: false
+
+    services:
+        # Records the passkey events dispatched by the plugin, see FunctionalTestCase::getRecordedPasskeyEvents().
+        Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\EventSubscriber\PasskeyEventRecorder:
+            public: true
+            tags: ['kernel.event_subscriber']

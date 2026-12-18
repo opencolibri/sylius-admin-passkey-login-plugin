@@ -16,6 +16,7 @@ use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryI
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyUserEntityRepository;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyAuthenticationSuccessHandler;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyCreationSuccessHandler;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyLoginListener;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyUserLoaderListener;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\UserHandleGenerator;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\Voter\AdminPasskeyVoter;
@@ -68,6 +69,7 @@ return static function (ContainerConfigurator $container): void {
             service('opencolibri_sylius_admin_passkey_login.repository.admin_passkey'),
             service('opencolibri_sylius_admin_passkey_login.manager.admin_passkey'),
             service('security.authorization_checker'),
+            service('event_dispatcher'),
         ])
     ;
     $services->alias(PasskeyCreationSuccessHandler::class, 'opencolibri_sylius_admin_passkey_login.security.passkey_creation_success_handler');
@@ -89,12 +91,23 @@ return static function (ContainerConfigurator $container): void {
     ;
     $services->alias(PasskeyUserLoaderListener::class, 'opencolibri_sylius_admin_passkey_login.security.passkey_user_loader_listener');
 
+    $services->set('opencolibri_sylius_admin_passkey_login.security.passkey_login_listener', PasskeyLoginListener::class)
+        ->args([
+            service('opencolibri_sylius_admin_passkey_login.repository.admin_passkey'),
+            service('event_dispatcher'),
+            param('opencolibri_sylius_admin_passkey_login.firewall'),
+        ])
+        ->tag('kernel.event_subscriber')
+    ;
+    $services->alias(PasskeyLoginListener::class, 'opencolibri_sylius_admin_passkey_login.security.passkey_login_listener');
+
     $services->set('opencolibri_sylius_admin_passkey_login.controller.delete_passkey', DeletePasskeyAction::class)
         ->args([
             service('opencolibri_sylius_admin_passkey_login.repository.admin_passkey'),
             service('opencolibri_sylius_admin_passkey_login.manager.admin_passkey'),
             service('security.authorization_checker'),
             service('security.csrf.token_manager'),
+            service('event_dispatcher'),
         ])
         ->tag('controller.service_arguments')
     ;
@@ -108,6 +121,7 @@ return static function (ContainerConfigurator $container): void {
             service('form.factory'),
             service('router'),
             service('twig'),
+            service('event_dispatcher'),
             param('opencolibri_sylius_admin_passkey_login.routes.admin_user_update'),
         ])
         ->tag('controller.service_arguments')

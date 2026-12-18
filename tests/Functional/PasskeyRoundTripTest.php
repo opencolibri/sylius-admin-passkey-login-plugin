@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Functional;
 
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Event\PasskeyAddedEvent;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Event\PasskeyLoginEvent;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\UserHandleGeneratorInterface;
 use Sylius\Component\Core\Model\AdminUserInterface;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,6 +24,12 @@ final class PasskeyRoundTripTest extends FunctionalTestCase
 
         $this->registerPasskey($alice, $authenticator, 'Virtual key');
 
+        $events = $this->getRecordedPasskeyEvents();
+        self::assertCount(1, $events);
+        self::assertInstanceOf(PasskeyAddedEvent::class, $events[0]);
+        self::assertSame('Virtual key', $events[0]->getPasskey()->getName());
+        self::assertSame($alice->getId(), $events[0]->getAdminUser()->getId());
+
         $passkeys = $this->findPasskeysOf($alice);
         self::assertCount(1, $passkeys);
         self::assertSame('Virtual key', $passkeys[0]->getName());
@@ -36,6 +44,13 @@ final class PasskeyRoundTripTest extends FunctionalTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSame(['status' => 'ok', 'redirect' => '/admin/'], $this->decodeJsonResponse());
+
+        $events = $this->getRecordedPasskeyEvents();
+        self::assertCount(1, $events);
+        self::assertInstanceOf(PasskeyLoginEvent::class, $events[0]);
+        self::assertSame($passkeys[0]->getId(), $events[0]->getPasskey()->getId());
+        self::assertSame($alice->getId(), $events[0]->getAdminUser()->getId());
+
         self::assertNotNull($this->findPasskeysOf($alice)[0]->getLastUsedAt());
 
         $this->assertSignedInAs($alice);

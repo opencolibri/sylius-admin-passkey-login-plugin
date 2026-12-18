@@ -7,6 +7,7 @@ namespace OpenColibri\SyliusAdminPasskeyLoginPlugin\Security;
 use Doctrine\ORM\EntityManagerInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskey;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskeyInterface;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Event\PasskeyAddedEvent;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\Voter\AdminPasskeyVoter;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -14,6 +15,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Webauthn\Bundle\Security\Handler\SuccessHandler;
 use Webauthn\PublicKeyCredential;
 use Webauthn\PublicKeyCredentialOptions;
@@ -26,6 +28,7 @@ final class PasskeyCreationSuccessHandler implements SuccessHandler
         private readonly AdminPasskeyRepositoryInterface $adminPasskeyRepository,
         private readonly EntityManagerInterface $entityManager,
         private readonly AuthorizationCheckerInterface $authorizationChecker,
+        private readonly EventDispatcherInterface $eventDispatcher,
     ) {
     }
 
@@ -44,6 +47,8 @@ final class PasskeyCreationSuccessHandler implements SuccessHandler
         if (null !== $passkey && $this->authorizationChecker->isGranted(AdminPasskeyVoter::MANAGE, $passkey)) {
             $passkey->setName(AdminPasskey::normalizeName($data['name'] ?? null));
             $this->entityManager->flush();
+
+            $this->eventDispatcher->dispatch(new PasskeyAddedEvent($passkey, $request));
         }
 
         $session = $request->hasSession() ? $request->getSession() : null;

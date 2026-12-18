@@ -7,7 +7,9 @@ namespace Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Unit\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Event\PasskeyDeletedEvent;
 use Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Unit\AuthorizationCheckerTrait;
+use Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Unit\EventDispatcherTrait;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Controller\DeletePasskeyAction;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskey;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
@@ -27,6 +29,7 @@ use Webauthn\TrustPath\EmptyTrustPath;
 final class DeletePasskeyActionTest extends TestCase
 {
     use AuthorizationCheckerTrait;
+    use EventDispatcherTrait;
 
     private const VALID_TOKEN = 'valid-token';
 
@@ -52,6 +55,13 @@ final class DeletePasskeyActionTest extends TestCase
 
         self::assertSame(200, $response->getStatusCode());
         self::assertSame(['opencolibri_sylius_admin_passkey_login.passkey_deleted'], $session->getFlashBag()->get('success'));
+
+        self::assertCount(1, $this->dispatchedEvents);
+        self::assertInstanceOf(PasskeyDeletedEvent::class, $this->dispatchedEvents[0]);
+        self::assertSame($passkey, $this->dispatchedEvents[0]->getPasskey());
+        self::assertSame($owner, $this->dispatchedEvents[0]->getAdminUser());
+        self::assertSame($request, $this->dispatchedEvents[0]->getRequest());
+        self::assertSame(7, $this->dispatchedEvents[0]->getPasskeyId());
     }
 
     public function testItRejectsAnInvalidCsrfToken(): void
@@ -76,6 +86,16 @@ final class DeletePasskeyActionTest extends TestCase
         );
     }
 
+    public function testItDispatchesNoEventWhenThePasskeyIsNotDeleted(): void
+    {
+        try {
+            $this->createAction($this->createPasskey(self::createAdmin(1)), loggedInUser: self::createAdmin(2))($this->createRequest(self::VALID_TOKEN), 7);
+        } catch (NotFoundHttpException) {
+        }
+
+        self::assertSame([], $this->dispatchedEvents);
+    }
+
     public function testItAnswersAnUnknownPasskeyWithNotFound(): void
     {
         $this->expectException(NotFoundHttpException::class);
@@ -95,7 +115,7 @@ final class DeletePasskeyActionTest extends TestCase
             static fn (CsrfToken $token): bool => DeletePasskeyAction::CSRF_TOKEN_PREFIX . '7' === $token->getId() && self::VALID_TOKEN === $token->getValue(),
         );
 
-        return new DeletePasskeyAction($repository, $this->entityManager, $authorizationChecker, $csrfTokenManager);
+        return new DeletePasskeyAction($repository, $this->entityManager, $authorizationChecker, $csrfTokenManager, $this->createEventDispatcher());
     }
 
     private function createRequest(string $csrfToken): Request

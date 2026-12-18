@@ -305,6 +305,40 @@ The WebAuthn bundle does not use the Doctrine repository directly but
 `opencolibri_sylius_admin_passkey_login.repository.admin_passkey_credential_record`, which converts between
 passkeys and WebAuthn credential records.
 
+### Events
+
+The plugin dispatches these events (namespace `OpenColibri\SyliusAdminPasskeyLoginPlugin\Event`), e.g. for an audit log
+or a "new passkey added to your account" e-mail:
+
+| Event | When |
+|---|---|
+| `PasskeyAddedEvent` | after an admin registered a passkey and named it |
+| `PasskeyRenamedEvent` | after a passkey was renamed (`getPreviousName()`); not when the name stays the same |
+| `PasskeyDeletedEvent` | after a passkey was deleted (`getPasskeyId()`: Doctrine resets the id of the removed passkey) |
+| `PasskeyLoginEvent` | after an admin signed in with a passkey on the plugin's firewall |
+
+All events extend `AdminPasskeyEvent` and provide `getPasskey()`, `getAdminUser()` (the owner of the passkey) and
+`getRequest()` (`null` if the event is dispatched outside of an HTTP request). The events are dispatched under their own
+class name, so listen to each class you need: a listener on `AdminPasskeyEvent` receives nothing.
+
+Deleting an admin user removes their passkeys through the database (`ON DELETE CASCADE`), without a
+`PasskeyDeletedEvent`. For an audit log, also listen to the removal of admin users (e.g. the Sylius resource event
+`sylius.admin_user.post_delete`).
+
+```php
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Event\PasskeyAddedEvent;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+#[AsEventListener]
+final class NotifyAboutNewPasskey
+{
+    public function __invoke(PasskeyAddedEvent $event): void
+    {
+        // e.g. send an e-mail to $event->getAdminUser()->getEmail()
+    }
+}
+```
+
 ### Who can manage passkeys
 
 The voter `Security\Voter\AdminPasskeyVoter` grants the attribute `OPENCOLIBRI_ADMIN_PASSKEY_MANAGE`
