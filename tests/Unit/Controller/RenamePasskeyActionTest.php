@@ -100,6 +100,19 @@ final class RenamePasskeyActionTest extends TestCase
         self::assertNull($passkey->getName());
     }
 
+    public function testItDispatchesNoEventWhenTheNameDoesNotChange(): void
+    {
+        $owner = self::createAdmin(1);
+        $passkey = $this->createPasskey($owner);
+        $passkey->setName('MacBook');
+
+        $response = $this->createAction($passkey, loggedInUser: $owner)($this->createPostRequest(self::VALID_TOKEN, ' MacBook '), 7);
+
+        self::assertInstanceOf(RedirectResponse::class, $response);
+        self::assertSame('MacBook', $passkey->getName());
+        self::assertSame([], $this->dispatchedEvents);
+    }
+
     public function testItShowsTheFormAgainForAnInvalidCsrfToken(): void
     {
         $owner = self::createAdmin(1);

@@ -15,7 +15,7 @@ final class PasskeyDeletedEvent extends AdminPasskeyEvent
 {
     public function __construct(
         AdminPasskeyInterface $passkey,
-        Request $request,
+        ?Request $request,
         private readonly int $passkeyId,
     ) {
         parent::__construct($passkey, $request);

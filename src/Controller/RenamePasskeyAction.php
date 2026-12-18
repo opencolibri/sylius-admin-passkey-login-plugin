@@ -53,7 +53,9 @@ final class RenamePasskeyAction
             $passkey->setName(AdminPasskey::normalizeName($form->get('name')->getData()));
             $this->entityManager->flush();
 
-            $this->eventDispatcher->dispatch(new PasskeyRenamedEvent($passkey, $request, $previousName));
+            if ($previousName !== $passkey->getName()) {
+                $this->eventDispatcher->dispatch(new PasskeyRenamedEvent($passkey, $request, $previousName));
+            }
 
             $session = $request->hasSession() ? $request->getSession() : null;
             if ($session instanceof FlashBagAwareSessionInterface) {

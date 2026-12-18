@@ -13,7 +13,7 @@ abstract class AdminPasskeyEvent extends Event
 {
     public function __construct(
         private readonly AdminPasskeyInterface $passkey,
-        private readonly Request $request,
+        private readonly ?Request $request = null,
     ) {
     }
 
@@ -28,7 +28,8 @@ abstract class AdminPasskeyEvent extends Event
         return $this->passkey->getAdminUser();
     }
 
-    public function getRequest(): Request
+    /** The request that triggered the event, or null outside of an HTTP request (console command, message handler…). */
+    public function getRequest(): ?Request
     {
         return $this->request;
     }

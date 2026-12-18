@@ -12,7 +12,7 @@ final class PasskeyRenamedEvent extends AdminPasskeyEvent
 {
     public function __construct(
         AdminPasskeyInterface $passkey,
-        Request $request,
+        ?Request $request,
         private readonly ?string $previousName,
     ) {
         parent::__construct($passkey, $request);

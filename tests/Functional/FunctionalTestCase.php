@@ -6,6 +6,7 @@ namespace Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Functional;
 
 use Doctrine\ORM\EntityManagerInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Entity\AdminPasskey;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Event\AdminPasskeyEvent;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\UserHandleGeneratorInterface;
 use Sylius\Component\Core\Model\AdminUserInterface;
 use Sylius\Resource\Factory\FactoryInterface;
@@ -17,6 +18,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\SessionFactoryInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Uid\Uuid;
+use Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\EventSubscriber\PasskeyEventRecorder;
 use Webauthn\CredentialRecord;
 use Webauthn\TrustPath\EmptyTrustPath;
 
@@ -141,6 +143,19 @@ abstract class FunctionalTestCase extends WebTestCase
         }
 
         return $token;
+    }
+
+    /**
+     * The passkey events dispatched during the last request of the client.
+     *
+     * @return list<AdminPasskeyEvent>
+     */
+    protected function getRecordedPasskeyEvents(): array
+    {
+        /** @var PasskeyEventRecorder $recorder */
+        $recorder = static::getContainer()->get(PasskeyEventRecorder::class);
+
+        return $recorder->getEvents();
     }
 
     protected function findPasskey(int $id): ?AdminPasskey
