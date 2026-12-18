@@ -25,6 +25,7 @@ final class PasskeyUserLoaderListener implements EventSubscriberInterface
     /** @param AdminPasskeyRepositoryInterface<AdminPasskeyInterface> $adminPasskeyRepository */
     public function __construct(
         private readonly AdminPasskeyRepositoryInterface $adminPasskeyRepository,
+        private readonly string $firewallName = 'admin',
     ) {
     }
 
@@ -38,7 +39,11 @@ final class PasskeyUserLoaderListener implements EventSubscriberInterface
         $passport = $event->getPassport();
         $credentials = $passport->getBadge(WebauthnCredentials::class);
         $userBadge = $passport->getBadge(UserBadge::class);
-        if (!$credentials instanceof WebauthnCredentials || !$userBadge instanceof UserBadge) {
+        if (
+            !$credentials instanceof WebauthnCredentials ||
+            !$userBadge instanceof UserBadge ||
+            $this->firewallName !== $credentials->getFirewallName()
+        ) {
             return;
         }
 

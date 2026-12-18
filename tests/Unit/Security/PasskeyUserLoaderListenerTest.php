@@ -72,6 +72,16 @@ final class PasskeyUserLoaderListenerTest extends TestCase
         self::assertSame($providerUser, $passport->getUser());
     }
 
+    public function testItIgnoresWebauthnLoginsOfOtherFirewalls(): void
+    {
+        $providerUser = self::createAdmin(2);
+        $passport = $this->createPassport($this->createWebauthnCredentials('shop'), providerUser: $providerUser);
+
+        $this->createListener($this->createPasskey(self::createAdmin(1)))->loadPasskeyOwner($this->createEvent($passport));
+
+        self::assertSame($providerUser, $passport->getUser());
+    }
+
     public function testItRunsBeforeTheUserProviderListener(): void
     {
         $subscribedEvents = PasskeyUserLoaderListener::getSubscribedEvents();
@@ -87,7 +97,7 @@ final class PasskeyUserLoaderListenerTest extends TestCase
             static fn (string $credentialId): ?AdminPasskey => self::CREDENTIAL_ID === $credentialId ? $passkey : null,
         );
 
-        return new PasskeyUserLoaderListener($repository);
+        return new PasskeyUserLoaderListener($repository, 'admin');
     }
 
     private function createPassport(CredentialsInterface $credentials, ?UserInterface $providerUser): Passport
@@ -100,14 +110,14 @@ final class PasskeyUserLoaderListenerTest extends TestCase
         return new CheckPassportEvent($this->createStub(AuthenticatorInterface::class), $passport);
     }
 
-    private function createWebauthnCredentials(): WebauthnCredentials
+    private function createWebauthnCredentials(string $firewallName = 'admin'): WebauthnCredentials
     {
         return new WebauthnCredentials(
             $this->createStub(AuthenticatorResponse::class),
             PublicKeyCredentialRequestOptions::create('challenge'),
             PublicKeyCredentialUserEntity::create('test@test.de', 'user-handle', 'Owner'),
             self::createCredentialRecord(),
-            'admin',
+            $firewallName,
         );
     }
 

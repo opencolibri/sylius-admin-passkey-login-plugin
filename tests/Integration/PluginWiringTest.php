@@ -15,6 +15,8 @@ use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyCredentialR
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepository;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyUserEntityRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\FirewallAwareCredentialRecordRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\FirewallAwareUserEntityRepository;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyAuthenticationSuccessHandler;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyCreationSuccessHandler;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyUserLoaderListener;
@@ -69,8 +71,9 @@ final class PluginWiringTest extends KernelTestCase
     {
         $container = self::getContainer();
 
-        self::assertInstanceOf(AdminPasskeyCredentialRecordRepository::class, $container->get(CredentialRecordRepositoryInterface::class));
-        self::assertInstanceOf(AdminPasskeyUserEntityRepository::class, $container->get(PublicKeyCredentialUserEntityRepositoryInterface::class));
+        // The repositories configured in the WebAuthn bundle are decorated, see WebauthnRepositoriesTest.
+        self::assertInstanceOf(FirewallAwareCredentialRecordRepository::class, $container->get(CredentialRecordRepositoryInterface::class));
+        self::assertInstanceOf(FirewallAwareUserEntityRepository::class, $container->get(PublicKeyCredentialUserEntityRepositoryInterface::class));
     }
 
     public function testThePasskeyEntityIsMapped(): void

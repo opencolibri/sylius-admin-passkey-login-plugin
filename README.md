@@ -64,9 +64,10 @@ Only the currently logged-in admin can manage their own passkeys.
     If Symfony Flex executed the contrib recipe of `web-auth/webauthn-symfony-bundle`, it created:
 
     - `config/packages/webauthn.yaml` with the dummy repositories `DummyPublicKeyCredentialSourceRepository` and
-      `DummyPublicKeyCredentialUserEntityRepository`. Remove the `credential_repository` and `user_repository` lines
-      (or the whole file): they override the repositories of the plugin, and passkeys would be neither saved nor found.
+      `DummyPublicKeyCredentialUserEntityRepository`. It can stay: the plugin decorates whatever repositories are
+      configured there and handles the admin passkeys itself (see "Using the WebAuthn bundle elsewhere").
     - `config/routes/webauthn_routes.yaml`. It can be deleted: the plugin routes already import the WebAuthn routes.
+      Keeping it does no harm, both imports register the same routes.
     - The variables `RELYING_PARTY_ID` and `RELYING_PARTY_NAME` in `.env`. The plugin does not use them.
 
 3. Import the plugin configuration in `config/packages/opencolibri_sylius_admin_passkey_login.yaml`:
@@ -217,9 +218,29 @@ algorithms, so ES256 and RS256 cannot be removed this way.
 Defaults: discoverable credentials (`resident_key: required`), user verification required
 (fingerprint, face or PIN), no attestation, algorithms ES256 and RS256.
 
-The plugin sets the global options `webauthn.credential_repository` and `webauthn.user_repository`.
-If your shop already uses the WebAuthn bundle for other users (e.g. customers), you need repositories
-that handle both.
+### Using the WebAuthn bundle elsewhere
+
+The WebAuthn bundle has one credential repository and one user repository for the whole application
+(`webauthn.credential_repository`, `webauthn.user_repository`). The plugin does not set these options. It decorates the
+configured repositories instead:
+
+- requests of the plugin's firewall (option `firewall`, by default `admin`) use the admin passkeys and the admin users;
+- every other request (customer passkeys, two-factor authentication, …) and code running without request use the
+  configured repositories, unchanged.
+
+So a shop that uses WebAuthn for something else keeps its own configuration:
+
+```yaml
+webauthn:
+    credential_repository: App\Repository\CustomerPasskeyRepository
+    user_repository: App\Repository\CustomerPasskeyUserRepository
+```
+
+If the configured user repository can register users (`CanRegisterUserEntity`, `CanGenerateUserEntity`), the decorator
+keeps these features for the other firewalls. Admin users are never registered through the WebAuthn bundle.
+
+The listener that loads the passkey owner (`PasskeyUserLoaderListener`) only acts on the plugin's firewall too. Profiles and controllers of your own (`creation_profiles`, `request_profiles`, `controllers`) can be added
+next to the plugin's profile `opencolibri_admin_passkey`.
 
 ### Decorating services
 
