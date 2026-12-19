@@ -3,6 +3,8 @@
 ## Description: Bootstrap the test application
 
 composer install
+# Create the database if it does not exist yet
+vendor/bin/console doctrine:database:create --if-not-exists
 # Run the Sylius and plugin migrations
 vendor/bin/console doctrine:migration:migrate -n
 # Install default fixtures
