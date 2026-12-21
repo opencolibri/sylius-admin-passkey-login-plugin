@@ -18,7 +18,7 @@ final class AdminUserGridMutator implements GridMutatorInterface
             TwigField::create('has_passkey', '@OpenColibriSyliusAdminPasskeyLoginPlugin/admin/grid/field/has_passkey.html.twig')
                 ->setPath('.')
                 ->setLabel('opencolibri_sylius_admin_passkey_login.ui.passkey')
-                ->addOptions([
+                ->withOptions([
                     'vars' => [
                         'th_class' => 'w-1 text-center',
                         'td_class' => 'text-center',
