@@ -6,6 +6,7 @@ namespace Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Integration;
 
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\FirewallAwareCredentialRecordRepository;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\FirewallAwareUserEntityRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\RegisteringFirewallAwareUserEntityRepository;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -63,7 +64,8 @@ final class WebauthnRepositoriesTest extends KernelTestCase
     private function getUserEntityRepository(): PublicKeyCredentialUserEntityRepositoryInterface
     {
         $repository = self::getContainer()->get(PublicKeyCredentialUserEntityRepositoryInterface::class);
-        self::assertInstanceOf(FirewallAwareUserEntityRepository::class, $repository);
+        self::assertInstanceOf(PublicKeyCredentialUserEntityRepositoryInterface::class, $repository);
+        self::assertContains($repository::class, [FirewallAwareUserEntityRepository::class, RegisteringFirewallAwareUserEntityRepository::class]);
 
         return $repository;
     }

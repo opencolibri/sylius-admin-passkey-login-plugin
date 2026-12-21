@@ -160,8 +160,9 @@ All options are optional; these are the defaults:
 ```yaml
 # config/packages/opencolibri_sylius_admin_passkey_login.yaml
 opencolibri_sylius_admin_passkey_login:
-    # Firewall with the passkey login (the "webauthn" block of step 5 of the installation). Only used to build
-    # the URLs of the login button: the firewall itself is configured in your security.yaml.
+    # Firewall with the passkey login (the "webauthn" block of step 5 of the installation). It must match the
+    # name of that firewall: its requests use the admin passkeys, and it builds the URLs of the login button.
+    # The firewall itself is configured in your security.yaml.
     firewall: admin
     # Name of the WebAuthn profiles and of the registration controller configured by the plugin.
     profile: opencolibri_admin_passkey
@@ -260,11 +261,21 @@ webauthn:
     user_repository: App\Repository\CustomerPasskeyUserRepository
 ```
 
+The option `firewall` has to match the name of the firewall with the passkey login. With another name, the requests of
+the admin firewall reach the configured repositories (by default the bundle's dummy repositories, which throw), and the
+passkey login fails.
+
 If the configured user repository can register users (`CanRegisterUserEntity`, `CanGenerateUserEntity`), the decorator
 keeps these features for the other firewalls. Admin users are never registered through the WebAuthn bundle.
 
-The listener that loads the passkey owner (`PasskeyUserLoaderListener`) only acts on the plugin's firewall too. Profiles and controllers of your own (`creation_profiles`, `request_profiles`, `controllers`) can be added
-next to the plugin's profile `opencolibri_admin_passkey`.
+The decorators always advertise saving credentials (`CanSaveCredentialRecord`) and, when the configured user repository
+supports one of the registration features, both of them. A configured repository that lacks a feature therefore fails
+when the feature is used (`UnsupportedFeatureException`), not at the bundle's earlier check: the attestation is verified
+before saving fails, and `RequestBodyUserEntityGuesser` reports an unsupported feature instead of a missing user.
+
+The listener that loads the passkey owner (`PasskeyUserLoaderListener`) only acts on the plugin's firewall too.
+Profiles and controllers of your own (`creation_profiles`, `request_profiles`, `controllers`) can be added next to the
+plugin's profile `opencolibri_admin_passkey`.
 
 ### Decorating services
 

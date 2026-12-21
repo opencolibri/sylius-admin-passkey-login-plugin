@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Checker\AdminPasskeyChecker;
-use OpenColibri\SyliusAdminPasskeyLoginPlugin\DependencyInjection\Compiler\UserEntityRepositoryDecoratorPass;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Checker\AdminPasskeyCheckerInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Controller\DeletePasskeyAction;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Controller\RenamePasskeyAction;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\DependencyInjection\Compiler\UserEntityRepositoryDecoratorPass;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Factory\AdminPasskeyFactoryInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Form\Type\PasskeyRenameType;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Grid\AdminUserGridMutator;
@@ -24,8 +24,8 @@ use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyCreationSuccessHan
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyLoginListener;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyUserLoaderListener;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\UserHandleGenerator;
-use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\Voter\AdminPasskeyVoter;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\UserHandleGeneratorInterface;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\Voter\AdminPasskeyVoter;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Twig\AdminPasskeyExtension;
 use Webauthn\Bundle\Repository\CredentialRecordRepositoryInterface;
 use Webauthn\Bundle\Repository\PublicKeyCredentialUserEntityRepositoryInterface;
@@ -94,7 +94,7 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(FirewallAwareCredentialRecordRepository::class, 'opencolibri_sylius_admin_passkey_login.repository.firewall_aware_credential_record');
 
     // The class becomes RegisteringFirewallAwareUserEntityRepository when the decorated repository can register users
-    // (UserEntityRepositoryDecoratorPass).
+    // (UserEntityRepositoryDecoratorPass). No class alias, since the class of the service depends on the configuration.
     $services->set(UserEntityRepositoryDecoratorPass::DECORATOR_ID, FirewallAwareUserEntityRepository::class)
         ->decorate(PublicKeyCredentialUserEntityRepositoryInterface::class)
         ->args([
@@ -103,7 +103,6 @@ return static function (ContainerConfigurator $container): void {
             service('opencolibri_sylius_admin_passkey_login.security.admin_firewall_context'),
         ])
     ;
-    $services->alias(FirewallAwareUserEntityRepository::class, UserEntityRepositoryDecoratorPass::DECORATOR_ID);
 
     $services->set('opencolibri_sylius_admin_passkey_login.security.passkey_creation_success_handler', PasskeyCreationSuccessHandler::class)
         ->args([

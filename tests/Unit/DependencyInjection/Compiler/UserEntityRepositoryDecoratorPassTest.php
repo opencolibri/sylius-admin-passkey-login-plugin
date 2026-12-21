@@ -11,10 +11,10 @@ use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\RegisteringFirewallAwar
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Webauthn\Bundle\Repository\CanRegisterUserEntity;
 use Webauthn\Bundle\Repository\DummyPublicKeyCredentialUserEntityRepository;
 use Webauthn\Bundle\Repository\PublicKeyCredentialUserEntityRepositoryInterface;
 use Webauthn\PublicKeyCredentialUserEntity;
-use Webauthn\Bundle\Repository\CanRegisterUserEntity;
 
 final class UserEntityRepositoryDecoratorPassTest extends TestCase
 {

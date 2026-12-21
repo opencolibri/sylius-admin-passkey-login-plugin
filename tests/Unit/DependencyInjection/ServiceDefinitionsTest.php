@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\Unit\DependencyInjection;
 
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\DependencyInjection\Compiler\UserEntityRepositoryDecoratorPass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -30,6 +31,14 @@ final class ServiceDefinitionsTest extends TestCase
 
             $class = $definition->getClass();
             self::assertNotNull($class, $id);
+
+            // The class of this decorator is switched at compile time, so a class alias could resolve to another class.
+            if (UserEntityRepositoryDecoratorPass::DECORATOR_ID === $id) {
+                self::assertFalse($container->hasAlias($class), sprintf('"%s" must not have an alias for its class.', $id));
+
+                continue;
+            }
+
             self::assertTrue($container->hasAlias($class), sprintf('"%s" has no alias for its class "%s".', $id, $class));
             self::assertSame($id, (string) $container->getAlias($class));
         }
