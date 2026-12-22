@@ -113,8 +113,6 @@ Only the currently logged-in admin can manage their own passkeys.
 
 7. Register the Stimulus controllers of the plugin and rebuild the assets. With Symfony Flex, `composer require`
    already added them to `package.json` and `assets/controllers.json` (the plugin has the `symfony-ux` keyword).
-   Sylius-Standard merges `assets/controllers.json` into both the admin and the shop build, so the shop build gets two
-   lazy chunks it never loads. This is harmless; to avoid it, move the entry to `assets/admin/controllers.json`.
    Without Flex, add the package to `package.json`:
 
     ```json
@@ -125,7 +123,7 @@ Only the currently logged-in admin can manage their own passkeys.
     }
     ```
 
-    and the controllers to `assets/admin/controllers.json` (or `assets/controllers.json`):
+    and the controllers to `assets/admin/controllers.json`:
 
     ```json
     {
@@ -137,6 +135,27 @@ Only the currently logged-in admin can manage their own passkeys.
         }
     }
     ```
+
+    With Flex, `assets/admin/controllers.json` matters in two cases:
+
+    - Sylius-Standard 2.0 does not read `assets/controllers.json`: add the controllers to
+      `assets/admin/controllers.json` as above.
+    - Sylius-Standard 2.1 and later merges `assets/controllers.json` into both the admin and the shop build, so the shop
+      build gets two lazy chunks it never loads. This is harmless; to avoid it, add the controllers to
+      `assets/admin/controllers.json` as above, which takes precedence in the admin build, and disable them in
+      `assets/controllers.json`:
+
+        ```json
+        "@opencolibri/sylius-admin-passkey-login-plugin": {
+            "passkey-login": { "enabled": false, "fetch": "lazy" },
+            "passkey-management": { "enabled": false, "fetch": "lazy" }
+        }
+        ```
+
+        Do not remove the entry from `assets/controllers.json`: Flex adds it back, enabled, the next time it
+        synchronizes the file (e.g. on `composer update`).
+
+    Then rebuild the assets:
 
     ```bash
     yarn install --force
