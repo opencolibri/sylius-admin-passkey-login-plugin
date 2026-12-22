@@ -138,8 +138,21 @@ Only the currently logged-in admin can manage their own passkeys.
 
     With Flex, `assets/admin/controllers.json` matters in two cases:
 
-    - Sylius-Standard 2.0 does not read `assets/controllers.json`: add the controllers to
-      `assets/admin/controllers.json` as above.
+    - Sylius-Standard 2.0 has no `assets/controllers.json`, so Flex only updates `package.json`. Add the controllers to
+      `assets/admin/controllers.json` as above, and start Stimulus in the admin entry point, which 2.0 does not do:
+
+        ```js
+        // assets/admin/bootstrap.js
+        import { startStimulusApp } from '@symfony/stimulus-bridge';
+
+        export const app = startStimulusApp();
+        ```
+
+        ```js
+        // assets/admin/entrypoint.js
+        import './bootstrap.js';
+        ```
+
     - Sylius-Standard 2.1 and later merges `assets/controllers.json` into both the admin and the shop build, so the shop
       build gets two lazy chunks it never loads. This is harmless; to avoid it, add the controllers to
       `assets/admin/controllers.json` as above, which takes precedence in the admin build, and disable them in
