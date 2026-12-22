@@ -8,20 +8,27 @@ use OpenColibri\SyliusAdminPasskeyLoginPlugin\Checker\AdminPasskeyChecker;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Checker\AdminPasskeyCheckerInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Controller\DeletePasskeyAction;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Controller\RenamePasskeyAction;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\DependencyInjection\Compiler\UserEntityRepositoryDecoratorPass;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Factory\AdminPasskeyFactoryInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Form\Type\PasskeyRenameType;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Grid\AdminUserGridMutator;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyCredentialRecordRepository;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyUserEntityRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\FirewallAwareCredentialRecordRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\FirewallAwareUserEntityRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\AdminFirewallContext;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\AdminFirewallContextInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyAuthenticationSuccessHandler;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyCreationSuccessHandler;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyLoginListener;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyUserLoaderListener;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\UserHandleGenerator;
-use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\Voter\AdminPasskeyVoter;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\UserHandleGeneratorInterface;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\Voter\AdminPasskeyVoter;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Twig\AdminPasskeyExtension;
+use Webauthn\Bundle\Repository\CredentialRecordRepositoryInterface;
+use Webauthn\Bundle\Repository\PublicKeyCredentialUserEntityRepositoryInterface;
 
 /*
  * Every service is registered under "opencolibri_sylius_admin_passkey_login.<type>.<name>", with an alias for
@@ -64,6 +71,39 @@ return static function (ContainerConfigurator $container): void {
     ;
     $services->alias(AdminPasskeyUserEntityRepository::class, 'opencolibri_sylius_admin_passkey_login.repository.admin_passkey_user_entity');
 
+    $services->set('opencolibri_sylius_admin_passkey_login.security.admin_firewall_context', AdminFirewallContext::class)
+        ->args([
+            service('security.helper'),
+            service('request_stack'),
+            param('opencolibri_sylius_admin_passkey_login.firewall'),
+        ])
+    ;
+    $services->alias(AdminFirewallContext::class, 'opencolibri_sylius_admin_passkey_login.security.admin_firewall_context');
+    $services->alias(AdminFirewallContextInterface::class, 'opencolibri_sylius_admin_passkey_login.security.admin_firewall_context');
+
+    // The repositories configured in the WebAuthn bundle (webauthn.credential_repository, webauthn.user_repository) are
+    // decorated: the plugin's repositories answer the requests of its firewall, the decorated ones every other request.
+    $services->set('opencolibri_sylius_admin_passkey_login.repository.firewall_aware_credential_record', FirewallAwareCredentialRecordRepository::class)
+        ->decorate(CredentialRecordRepositoryInterface::class)
+        ->args([
+            service('opencolibri_sylius_admin_passkey_login.repository.admin_passkey_credential_record'),
+            service('.inner'),
+            service('opencolibri_sylius_admin_passkey_login.security.admin_firewall_context'),
+        ])
+    ;
+    $services->alias(FirewallAwareCredentialRecordRepository::class, 'opencolibri_sylius_admin_passkey_login.repository.firewall_aware_credential_record');
+
+    // The class becomes RegisteringFirewallAwareUserEntityRepository when the decorated repository can register users
+    // (UserEntityRepositoryDecoratorPass). No class alias, since the class of the service depends on the configuration.
+    $services->set(UserEntityRepositoryDecoratorPass::DECORATOR_ID, FirewallAwareUserEntityRepository::class)
+        ->decorate(PublicKeyCredentialUserEntityRepositoryInterface::class)
+        ->args([
+            service('opencolibri_sylius_admin_passkey_login.repository.admin_passkey_user_entity'),
+            service('.inner'),
+            service('opencolibri_sylius_admin_passkey_login.security.admin_firewall_context'),
+        ])
+    ;
+
     $services->set('opencolibri_sylius_admin_passkey_login.security.passkey_creation_success_handler', PasskeyCreationSuccessHandler::class)
         ->args([
             service('opencolibri_sylius_admin_passkey_login.repository.admin_passkey'),
@@ -86,6 +126,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set('opencolibri_sylius_admin_passkey_login.security.passkey_user_loader_listener', PasskeyUserLoaderListener::class)
         ->args([
             service('opencolibri_sylius_admin_passkey_login.repository.admin_passkey'),
+            param('opencolibri_sylius_admin_passkey_login.firewall'),
         ])
         ->tag('kernel.event_subscriber')
     ;

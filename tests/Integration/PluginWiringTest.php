@@ -15,6 +15,9 @@ use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyCredentialR
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepository;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyRepositoryInterface;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\AdminPasskeyUserEntityRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\FirewallAwareCredentialRecordRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\FirewallAwareUserEntityRepository;
+use OpenColibri\SyliusAdminPasskeyLoginPlugin\Repository\RegisteringFirewallAwareUserEntityRepository;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyAuthenticationSuccessHandler;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyCreationSuccessHandler;
 use OpenColibri\SyliusAdminPasskeyLoginPlugin\Security\PasskeyUserLoaderListener;
@@ -69,8 +72,13 @@ final class PluginWiringTest extends KernelTestCase
     {
         $container = self::getContainer();
 
-        self::assertInstanceOf(AdminPasskeyCredentialRecordRepository::class, $container->get(CredentialRecordRepositoryInterface::class));
-        self::assertInstanceOf(AdminPasskeyUserEntityRepository::class, $container->get(PublicKeyCredentialUserEntityRepositoryInterface::class));
+        // The repositories configured in the WebAuthn bundle are decorated, see WebauthnRepositoriesTest.
+        self::assertInstanceOf(FirewallAwareCredentialRecordRepository::class, $container->get(CredentialRecordRepositoryInterface::class));
+        // The class of the user repository decorator depends on the configured repository (UserEntityRepositoryDecoratorPass).
+        self::assertContains(
+            $container->get(PublicKeyCredentialUserEntityRepositoryInterface::class)::class,
+            [FirewallAwareUserEntityRepository::class, RegisteringFirewallAwareUserEntityRepository::class],
+        );
     }
 
     public function testThePasskeyEntityIsMapped(): void

@@ -38,7 +38,7 @@ final class Configuration implements ConfigurationInterface
         $node
             ->children()
                 ->scalarNode('firewall')
-                    ->info('Name of the firewall with the passkey login. Only used to build the URLs of the login button: the firewall itself is configured in security.yaml.')
+                    ->info('Name of the firewall with the passkey login, as configured in security.yaml. Requests of this firewall use the admin passkeys and admin users, and PasskeyUserLoaderListener only acts on it: with a name that does not match the firewall, the passkey login fails. Also used to build the URLs of the login button.')
                     ->defaultValue(self::DEFAULT_FIREWALL)
                     ->cannotBeEmpty()
                 ->end()
