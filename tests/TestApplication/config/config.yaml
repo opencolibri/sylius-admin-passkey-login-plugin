@@ -28,3 +28,31 @@ when@test:
         Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\EventSubscriber\PasskeyEventRecorder:
             public: true
             tags: ['kernel.event_subscriber']
+
+# Replaces the passkey model, see CustomAdminPasskeyModelTest.
+when@test_custom_model:
+    # The "when@test" configurations of the Sylius test application do not apply to this environment.
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file
+
+    doctrine:
+        dbal:
+            # The test recreates its database: never the one of another environment, even when DATABASE_URL has a fixed name.
+            dbname_suffix: _custom_model
+        orm:
+            entity_managers:
+                default:
+                    mappings:
+                        TestApplicationCustomModel:
+                            is_bundle: false
+                            type: attribute
+                            dir: '%kernel.project_dir%/../../../tests/TestApplication/src/CustomModel/Entity'
+                            prefix: Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\CustomModel\Entity
+
+    opencolibri_sylius_admin_passkey_login:
+        resources:
+            admin_passkey:
+                classes:
+                    model: Tests\OpenColibri\SyliusAdminPasskeyLoginPlugin\CustomModel\Entity\CustomAdminPasskey

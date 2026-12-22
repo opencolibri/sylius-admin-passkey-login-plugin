@@ -534,6 +534,8 @@ The test suites:
 
 - `unit`: no database or kernel.
 - `integration`: boots the test application and checks the services, routes, firewall and Twig hooks.
+  `CustomAdminPasskeyModelTest` replaces the passkey model, in the environment `test_custom_model`: it needs a database
+  server and a user allowed to create databases, and recreates its own database (suffix `_custom_model`) on each run.
 - `functional`: needs the database of the test application. It drives the admin pages and the passkey endpoints,
   and registers and signs in with a passkey through the WebAuthn endpoints, using a software authenticator
   (`tests/Functional/WebAuthn/VirtualAuthenticator.php`) instead of a browser.
