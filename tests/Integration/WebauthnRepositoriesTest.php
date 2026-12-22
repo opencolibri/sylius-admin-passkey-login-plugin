@@ -37,6 +37,13 @@ final class WebauthnRepositoriesTest extends KernelTestCase
         } catch (\LogicException $exception) {
             self::assertStringContainsString('DummyPublicKeyCredentialSourceRepository', $exception->getMessage());
         }
+
+        try {
+            $this->getUserEntityRepository()->findOneByUserHandle('unknown-user-handle');
+            self::fail('The configured user repository was not used.');
+        } catch (\LogicException $exception) {
+            self::assertStringContainsString('DummyPublicKeyCredentialUserEntityRepository', $exception->getMessage());
+        }
     }
 
     public function testRequestsWithoutFirewallUseTheConfiguredRepositories(): void

@@ -46,8 +46,10 @@ final class FirewallAwareCredentialRecordRepository implements CredentialRecordR
             return;
         }
 
-        if ($repository instanceof CanSaveCredentialSource && $credentialRecord instanceof PublicKeyCredentialSource) {
-            $repository->saveCredentialSource($credentialRecord);
+        // As the bundle does for repositories that only implement the legacy interface: the validators return plain
+        // credential records.
+        if ($repository instanceof CanSaveCredentialSource) {
+            $repository->saveCredentialSource(PublicKeyCredentialSource::fromCredentialRecord($credentialRecord));
 
             return;
         }

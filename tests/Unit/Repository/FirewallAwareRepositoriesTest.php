@@ -14,10 +14,12 @@ use Symfony\Component\Uid\Uuid;
 use Webauthn\Bundle\Repository\CanGenerateUserEntity;
 use Webauthn\Bundle\Repository\CanRegisterUserEntity;
 use Webauthn\Bundle\Repository\CanSaveCredentialRecord;
+use Webauthn\Bundle\Repository\CanSaveCredentialSource;
 use Webauthn\Bundle\Repository\CredentialRecordRepositoryInterface;
 use Webauthn\Bundle\Repository\PublicKeyCredentialUserEntityRepositoryInterface;
 use Webauthn\CredentialRecord;
 use Webauthn\Exception\UnsupportedFeatureException;
+use Webauthn\PublicKeyCredentialSource;
 use Webauthn\PublicKeyCredentialUserEntity;
 use Webauthn\TrustPath\EmptyTrustPath;
 
@@ -51,6 +53,18 @@ final class FirewallAwareRepositoriesTest extends TestCase
         $decorated->expects('decorated' === $expected ? self::once() : self::never())->method('saveCredentialRecord');
 
         (new FirewallAwareCredentialRecordRepository($admin, $decorated, self::createContext($isAdminFirewall)))
+            ->saveCredentialRecord(self::createCredentialRecord('new'))
+        ;
+    }
+
+    public function testCredentialRecordsAreConvertedForLegacyRepositories(): void
+    {
+        $decorated = $this->createMock(LegacySavingCredentialRepository::class);
+        $decorated->expects(self::once())->method('saveCredentialSource')->with(self::callback(
+            static fn (PublicKeyCredentialSource $source): bool => 'new' === $source->publicKeyCredentialId,
+        ));
+
+        (new FirewallAwareCredentialRecordRepository($this->createStub(SavingCredentialRepository::class), $decorated, self::createContext(false)))
             ->saveCredentialRecord(self::createCredentialRecord('new'))
         ;
     }
@@ -160,6 +174,10 @@ final class FirewallAwareRepositoriesTest extends TestCase
 }
 
 interface SavingCredentialRepository extends CredentialRecordRepositoryInterface, CanSaveCredentialRecord
+{
+}
+
+interface LegacySavingCredentialRepository extends CredentialRecordRepositoryInterface, CanSaveCredentialSource
 {
 }
 
