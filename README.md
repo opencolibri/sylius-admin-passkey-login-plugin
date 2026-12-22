@@ -277,6 +277,33 @@ The listener that loads the passkey owner (`PasskeyUserLoaderListener`) only act
 Profiles and controllers of your own (`creation_profiles`, `request_profiles`, `controllers`) can be added next to the
 plugin's profile `opencolibri_admin_passkey`.
 
+### Using with two-factor authentication
+
+The plugin can be installed side by side with two-factor authentication based on
+[scheb/2fa](https://github.com/scheb/2fa), such as [bitexpert/sylius-2fa](https://github.com/bitExpert/sylius-2fa).
+Install both plugins as documented; the `admin` firewall then has a `webauthn` and a `two_factor` block.
+
+By default, an admin with two-factor authentication enabled:
+
+- has to enter the second factor after signing in with the password;
+- is signed in directly with a passkey, **without the second factor**. A passkey is already a strong,
+  phishing-resistant factor, and the plugin requires user verification by default (fingerprint, face or PIN).
+
+This is because scheb/2fa only asks for the second factor for the token classes listed in
+`scheb_two_factor.security_tokens`, and a passkey login creates a `WebauthnToken`, which is not one of them. To require
+the second factor after a passkey login too, add it. The list replaces the default one, so keep the two default classes:
+
+```yaml
+# config/packages/scheb_2fa.yaml
+scheb_two_factor:
+    security_tokens:
+        - Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken
+        - Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken
+        - Webauthn\Bundle\Security\Authentication\Token\WebauthnToken
+```
+
+`PasskeyLoginEvent` is then dispatched once the passkey is accepted, before the second factor is entered.
+
 ### Decorating services
 
 The services of the plugin are `final`, but every dependency is typed on an interface, so they can be
