@@ -77,5 +77,11 @@ jobs:
                 run: vendor/bin/console lint:container
 
             -
+                # CustomAdminPasskeyModelTest creates its own database, the MySQL user of the action only has access to "sylius".
+                name: Allow the tests to create the database of the custom model
+                if: startsWith(matrix.database, 'mysql')
+                run: mysql --host=127.0.0.1 --user=root --password=root --execute="GRANT ALL PRIVILEGES ON sylius_custom_model.* TO 'sylius'@'%'"
+
+            -
                 name: Run Non-unit PHPUnit tests
                 run: vendor/bin/phpunit --colors=always --testsuite=non-unit
